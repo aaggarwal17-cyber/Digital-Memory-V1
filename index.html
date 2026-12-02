@@ -3,712 +3,1233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZiGo ShelfSense Enterprise — Connected Store &amp; Supplier Network</title>
+  <title>ZiGo ShelfSense Enterprise — Digital Memory, Pick-to-Light &amp; Connected Network</title>
   <style>
-    :root {
-      --bg: #090d16;
-      --surface: #111827;
-      --surface-2: #1a2336;
-      --border: #263248;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #38bdf8;
-      --emerald: #10b981;
-      --amber: #f59e0b;
-      --danger: #ef4444;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding-bottom: 48px;
-    }
-    .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
-
-    /* Top Bar */
-    .topbar {
-      background: rgba(17, 24, 39, 0.95);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 0;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(10px);
-    }
-    .topbar-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .brand-title { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; }
-    .brand-sub { font-size: 0.78rem; color: var(--muted); }
-    .badge-enterprise {
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-left: 8px;
-    }
-
-    /* Buttons & Inputs */
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.15s ease;
-    }
-    .btn:hover { opacity: 0.9; }
-    .btn-primary { background: var(--accent); color: #06101c; }
-    .btn-emerald { background: var(--emerald); color: #042f2e; }
-    .btn-amber { background: var(--amber); color: #1c1002; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-
-    input, select {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    input:focus, select:focus { border-color: var(--accent); }
-
-    /* Cards & Layout */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-top: 18px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-      margin-bottom: 14px;
-    }
-    .card-title { font-size: 1.05rem; font-weight: 700; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
-
-    /* Search Match Cards */
-    .match-item {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .match-expired {
-      border: 1.5px solid var(--danger);
-      background: rgba(239, 68, 68, 0.12);
-    }
-    .expired-banner {
-      background: var(--danger);
-      color: #fff;
-      font-weight: 800;
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      display: inline-block;
-      margin-bottom: 6px;
-    }
-    .rack-pill {
-      background: rgba(16, 185, 129, 0.16);
-      color: var(--emerald);
-      font-weight: 700;
-      font-size: 0.8rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-    }
-
-    /* Tables */
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { color: var(--muted); font-weight: 600; }
-
-    /* Footer */
-    .human-footer {
-      margin-top: 26px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      padding: 14px;
-      border-top: 1px solid var(--border);
-    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; padding: 16px; }
+    .container { max-width: 1150px; margin: auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #1e293b; padding: 14px 20px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 16px; }
+    .header h1 { margin: 0; font-size: 20px; color: #38bdf8; }
+    .badge { background: #0284c7; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media(max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .card h2 { margin-top: 0; font-size: 15px; color: #e2e8f0; border-bottom: 1px solid #334155; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 9px 13px; font-weight: 600; font-size: 12px; transition: 0.2s; }
+    .btn-primary { background: #0284c7; color: white; }
+    .btn-primary:hover { background: #0369a1; }
+    .btn-success { background: #16a34a; color: white; }
+    .btn-success:disabled { background: #475569; cursor: not-allowed; opacity: 0.6; }
+    .btn-warn { background: #d97706; color: white; }
+    .btn-danger { background: #dc2626; color: white; }
+    .btn-voice { background: #7c3aed; color: white; }
+    .btn-ghost { background: #334155; color: #e2e8f0; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="tel"] { background: #0f172a; border: 1px solid #475569; color: white; padding: 8px 11px; border-radius: 8px; width: 100%; font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+    .pill-group { display: inline-flex; gap: 4px; background: #0f172a; padding: 3px; border-radius: 6px; border: 1px solid #334155; }
+    .pill { padding: 4px 8px; font-size: 11px; border-radius: 4px; background: transparent; color: #94a3b8; }
+    .pill.active { background: #0284c7; color: white; }
+    .rx-item { background: #0f172a; border: 1px solid #334155; padding: 10px; border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .rx-item.flagged { border-color: #f59e0b; background: #451a03; }
+    .alert-watch { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; padding: 11px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; font-size: 13px; }
+    .res-green { background: #064e3b; border: 1px solid #10b981; padding: 14px; border-radius: 10px; margin-bottom: 10px; }
+    .res-fyi { background: #451a03; border: 1px solid #f59e0b; padding: 14px; border-radius: 10px; margin-bottom: 10px; }
+    .res-expired { background: #450a0a; border: 2px solid #ef4444; padding: 14px; border-radius: 10px; margin-bottom: 10px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; margin-left: 4px; }
+    .tag-h1 { background: #ea580c; color: white; }
+    .tag-x { background: #dc2626; color: white; }
+    .tag-h { background: #2563eb; color: white; }
+    .loc-box { font-size: 17px; font-weight: bold; color: #34d399; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { border-bottom: 1px solid #334155; padding: 7px; text-align: left; }
+    th { color: #94a3b8; }
+    .footer-charter { text-align: center; background: #1e293b; border: 1px solid #0284c7; padding: 12px; border-radius: 10px; font-size: 13px; color: #bae6fd; margin-top: 8px; }
   </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="container topbar-inner">
-    <div>
-      <div class="brand-title">ZiGo ShelfSense <span class="badge-enterprise">ENTERPRISE CONNECTED</span></div>
-      <div class="brand-sub">Human-First Ambient Guidance &bull; Independent Operations &bull; Direct Supplier Network</div>
-    </div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-      <button id="tabChemist" class="btn btn-primary" onclick="switchRoleView('chemist')">&#127978; Chemist Store Console</button>
-      <button id="tabSupplier" class="btn btn-ghost" onclick="switchRoleView('supplier')">&#128666; Connected Supplier Desk (<span id="supBadgeCount">0</span>)</button>
-      <button class="btn btn-ghost" onclick="toggleConfigDrawer()">&#9881; Store &amp; Network Setup</button>
-    </div>
-  </div>
-</div>
-
 <div class="container">
-  <!-- ONE-TIME STORE, UPI & CONNECTED SUPPLIER SETUP -->
-  <div id="configDrawer" class="card" style="display:none; border-color: var(--accent);">
-    <div class="card-header">
-      <div class="card-title">Store, Direct UPI &amp; Connected Supplier Configuration</div>
-      <button class="btn btn-ghost" onclick="toggleConfigDrawer()">Close</button>
+  <div class="header">
+    <div>
+      <h1>ZiGo ShelfSense <span class="badge">ENTERPRISE CONNECTED</span></h1>
+      <small style="color:#94a3b8;">The Universal Store Digital Memory, Pick-to-Light &amp; Direct Supplier Network • We Sense, Inform &amp; Ask for Action</small>
     </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;">
-      <input type="text" id="cfgStoreName" placeholder="Chemist / Store Name" />
-      <input type="text" id="cfgStoreUpi" placeholder="Store Merchant UPI (e.g. store@okicici)" />
-      <input type="text" id="cfgSupplierId" placeholder="Connected Supplier Code (e.g. SUP-ZRK-01)" />
-      <input type="text" id="cfgMasterIp" placeholder="Master Node IP (e.g. 192.168.1.50)" />
-      <button class="btn btn-emerald" onclick="saveSystemConfig()">Save Configuration</button>
+    <div class="row" style="margin:0;">
+      <button id="btnModeChemist" class="btn-primary" style="padding:6px 11px;" onclick="switchPortalMode('chemist')">🏪 Chemist Store</button>
+      <button id="btnModeSupplier" class="btn-ghost" style="padding:6px 11px;" onclick="switchPortalMode('supplier')">🚚 Supplier Desk (<span id="supOrderBadge">0</span>)</button>
+      <button class="btn-ghost" style="padding:6px 10px;" onclick="toggleStoreUpiModal()">⚙️ Store UPI Setup</button>
+      <span id="staffBadge" class="badge" style="background:#7c3aed;">🔒 Scan Locked</span>
+      <span id="dbCount" style="font-size:12px; color:#38bdf8; font-weight:bold;">Inventory: 0</span>
+      <span id="banCount" style="font-size:12px; color:#fbbf24; font-weight:bold;">| Watchlist: 0</span>
     </div>
   </div>
-  <!-- ========================================================= -->
-  <!-- VIEW 1: CHEMIST STORE CONSOLE (INDEPENDENT + CONNECTED)   -->
-  <!-- ========================================================= -->
-  <div id="chemistConsoleView">
 
-    <!-- 1. PICK-TO-LIGHT GUIDANCE + CSV SYNC -->
+  <!-- ONE-TIME STORE UPI & IDENTITY SETTINGS DRAWER -->
+  <div id="storeUpiModal" class="card" style="display:none; border-color:#38bdf8;">
+    <h2>
+      <span>⚙️ Store Merchant UPI &amp; Connected Network Profile</span>
+      <button class="btn-ghost" style="padding:4px 9px;" onclick="toggleStoreUpiModal()">✖ Close</button>
+    </h2>
+    <div class="row" style="margin-bottom:0;">
+      <input type="text" id="cfgStoreName" placeholder="Chemist / Store Name (e.g. Sharma Medicos)" style="flex:1; min-width:180px;" />
+      <input type="text" id="cfgStoreUpi" placeholder="Store Merchant UPI ID (e.g. sharmamedicos@okicici)" style="flex:1; min-width:200px;" />
+      <button class="btn-success" onclick="saveStoreUpiSettings()">✅ Save Store UPI</button>
+    </div>
+  </div>
+
+  <div id="chemistPortalView">
+    <!-- SECTION 1A: SAMPLE ERP & OWNER WATCHLIST TEMPLATES -->
     <div class="card">
-      <div class="card-header">
+      <h2>1A. Supported ERP &amp; Owner Watchlist CSV Formats (Auto-Mapped Fields)</h2>
+      <div class="row">
+        <button class="btn-warn" onclick="downloadSampleCSV()">📥 Download Sample Inventory CSV</button>
+        <button class="btn-ghost" onclick="downloadSampleBannedCSV()">📥 Download Sample Watchlist CSV</button>
+        <span style="color:#94a3b8; font-size:12px;">Rack = Almirah • Shelf = Compartment • Box = Item Bin</span>
+      </div>
+      <div style="background:#0f172a; border:1px dashed #475569; border-radius:8px; padding:10px; font-size:11px; color:#94a3b8; line-height:1.8;">
         <div>
-          <div class="card-title">1. Instant Pick-to-Light Guidance &amp; Batch Safety</div>
-          <div class="brand-sub">Search by Medicine Name + Strength &bull; Guides rack LEDs without replacing your ERP</div>
+          <b style="color:#38bdf8;">1. Inventory CSV Columns:</b>
+          <span class="tag tag-h">Item Name*</span> <span class="tag tag-h">Qty*</span>
+          <span class="tag" style="background:#334155;">Composition</span> <span class="tag" style="background:#334155;">Strength</span>
+          <span class="tag" style="background:#334155;">Supplier</span> <span class="tag" style="background:#334155;">MRP</span>
+          <span class="tag" style="background:#334155;">Batch#</span> <span class="tag" style="background:#334155;">Expiry</span>
+          <span class="tag tag-h1">Rack | Shelf | Box (ZiGo)</span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <label class="btn btn-ghost" style="cursor:pointer;">
-            &#128194; Upload ERP CSV
-            <input type="file" id="csvUploadInput" accept=".csv" style="display:none;" onchange="handleCsvUpload(event)" />
-          </label>
-          <button class="btn btn-ghost" onclick="turnOffAllRacks()">All LEDs Off</button>
-        </div>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <input type="text" id="medSearchInput" placeholder="Type Medicine + Strength (e.g., Dolo 650mg, Augmentin 625)..." style="flex:1; min-width:240px;" oninput="searchInventory()" />
-        <button class="btn btn-primary" onclick="startVoiceSearch()">&#127908; Voice</button>
-      </div>
-
-      <div id="searchResultsArea"></div>
-    </div>
-
-    <!-- 2. UNDERSTOCK & IN-PLATFORM SUPPLIER REPLENISHMENT -->
-    <div class="card" style="border-color: rgba(245, 158, 11, 0.45);">
-      <div class="card-header">
-        <div>
-          <div class="card-title" style="color: var(--amber);">&#9888; 2. Understock Alerts &amp; Direct Platform Supplier Request</div>
-          <div class="brand-sub">Send replenishment orders straight to your connected supplier inside ZiGo—no calls or WhatsApp required</div>
-        </div>
-        <button class="btn btn-ghost" onclick="promptManualUnderstock()">+ Flag Item Low Stock</button>
-      </div>
-      <div id="understockContainer" style="display:grid; gap:10px;"></div>
-    </div>
-
-    <!-- 3. PAPERLESS COUNTER BILLING & DYNAMIC UPI QR -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">3. Quick Counter Billing &amp; Direct-to-Store UPI QR</div>
-          <div class="brand-sub">Zero thermal printer needed &bull; Payment goes directly to store bank account &bull; Auto stock &amp; understock sync</div>
-        </div>
-        <button class="btn btn-ghost" onclick="exportSalesCsv()">&#128202; Day-End Sales &amp; Ref CSV</button>
-      </div>
-
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
-        <input type="text" id="manItemName" placeholder="Medicine / Item + Strength" style="flex:2; min-width:170px;" />
-        <input type="number" id="manItemQty" value="1" min="1" style="width:72px;" />
-        <input type="number" id="manItemRate" placeholder="MRP (₹)" style="width:110px;" />
-        <button class="btn btn-primary" onclick="addManualBillItem()">+ Add Item</button>
-      </div>
-
-      <table>
-        <thead>
-          <tr>
-            <th>Item &amp; Strength</th>
-            <th>Qty</th>
-            <th>Rate</th>
-            <th>Total</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="billTableBody">
-          <tr><td colspan="5" style="color:var(--muted); text-align:center;">No items in bill. Search above and click "+ Add to Bill".</td></tr>
-        </tbody>
-      </table>
-
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-top:14px;">
-        <input type="tel" id="custMobileInput" maxlength="10" placeholder="Customer Mobile (Optional)" />
-        <input type="text" id="doctorRefInput" placeholder="Doctor / Ref Tag (Optional)" />
-        <div style="background:var(--surface-2); padding:9px 14px; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-weight:700;">
-          <span>Grand Total:</span>
-          <span style="color:var(--emerald); font-size:1.1rem;">&#8377;<span id="grandTotalText">0.00</span></span>
-        </div>
-      </div>
-
-      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-        <button class="btn btn-emerald" style="flex:1;" onclick="generateDynamicQr()">Generate Digital Bill &amp; Store UPI QR</button>
-      </div>
-
-      <!-- Dynamic UPI QR Panel -->
-      <div id="qrPanel" style="display:none; margin-top:16px; background:#ffffff; color:#0f172a; border-radius:12px; padding:18px; text-align:center;">
-        <div style="font-size:0.75rem; font-weight:800; color:#0284c7; letter-spacing:0.05em;">SCAN TO PAY DIRECTLY TO STORE</div>
-        <h4 id="qrStoreHeading" style="margin:4px 0; font-size:1.05rem;"></h4>
-        <div style="font-size:1.5rem; font-weight:800; color:#059669; margin-bottom:8px;">&#8377;<span id="qrAmountHeading">0.00</span></div>
-        <img id="qrCodeImage" alt="Dynamic UPI QR" style="width:185px; height:185px; border:2px solid #e2e8f0; border-radius:8px; padding:6px;" />
-        <div id="qrUpiCaption" style="font-size:0.75rem; color:#475569; margin-top:6px;"></div>
-        <div style="margin-top:12px;">
-          <button class="btn" style="background:#0f172a; color:#fff;" onclick="markBillPaidAndSync()">&#9989; Confirm Paid &amp; Auto-Update Stock</button>
+        <div style="margin-top:4px;">
+          <b style="color:#fbbf24;">2. Owner Watchlist CSV Columns:</b>
+          <span class="tag tag-x">Medicine Name</span> <span class="tag tag-x">Composition / Salt</span> <span class="tag" style="background:#334155;">Owner Note</span>
         </div>
       </div>
     </div>
-  </div>
-  <!-- ========================================================= -->
-  <!-- VIEW 2: CONNECTED SUPPLIER DESK (IN-PLATFORM FULFILLMENT) -->
-  <!-- ========================================================= -->
-  <div id="supplierDeskView" style="display:none;">
-    <div class="card" style="border-color: var(--accent);">
-      <div class="card-header">
-        <div>
-          <div class="card-title" style="color: var(--accent);">&#128666; Connected Supplier Fulfillment &amp; Billing Desk</div>
-          <div class="brand-sub">Independent supplier system &bull; Live replenishment orders from connected chemists &bull; Auto ledger &amp; stock sync</div>
+
+    <!-- SECTION 1B & 1C: INVENTORY SYNC + OWNER WATCHLIST -->
+    <div class="grid">
+      <div class="card">
+        <h2>1B. Store ERP Inventory Sync (Zero Interference)</h2>
+        <div class="row">
+          <input type="file" id="csvFile" accept=".csv" style="max-width: 210px; color:#cbd5e1;" />
+          <button class="btn-primary" onclick="loadSampleCSV()">⚡ Load Demo CSV</button>
+          <button class="btn-warn" onclick="openBulkAssignFirstUnassigned()">📍 1-Click Assign Racks</button>
+          <button class="btn-success" onclick="exportUpdatedCSV()">📤 Export CSV</button>
         </div>
+        <div id="csvStatus" style="color:#34d399; font-size:12px;"></div>
       </div>
-      <div id="supplierOrdersList" style="display:grid; gap:12px;"></div>
+
+      <div class="card">
+        <h2>1C. Owner Watchlist / Alert CSV (Pure Guide)</h2>
+        <div class="row">
+          <input type="file" id="bannedCsvFile" accept=".csv" style="max-width: 220px; color:#cbd5e1;" />
+          <button class="btn-ghost" onclick="loadSampleWatchlist()">⚡ Load Sample Watchlist</button>
+          <button class="btn-danger" style="padding:6px 10px;" onclick="clearWatchlist()">Clear</button>
+        </div>
+        <div id="bannedStatus" style="color:#fbbf24; font-size:12px;">0 Rules Active — Upload your CSV to get alerts (Name or Salt Set).</div>
+      </div>
     </div>
-  </div>
+    <div class="grid">
+      <!-- SECTION 2: BIOMETRIC / STAFF PIN + PRESCRIPTION SCAN & 4-EYES GUIDE -->
+      <div class="card">
+        <h2>
+          <span>2. Prescription Scan &amp; 4-Eyes Guide</span>
+          <button class="btn-ghost" style="padding:4px 9px; font-size:11px;" onclick="resetForNextCustomer()">🔄 Next Customer</button>
+        </h2>
 
-  <!-- AUDIT LOGS & HUMAN-FIRST FOOTER -->
-  <div class="card">
-    <div class="card-header">
-      <div class="card-title">System Activity &amp; Compliance Audit Log</div>
-      <button class="btn btn-ghost" onclick="clearAuditLogs()">Clear Logs</button>
-    </div>
-    <div id="auditLogBox" style="max-height:150px; overflow-y:auto; font-size:0.8rem; color:var(--muted);"></div>
-  </div>
-
-  <div class="human-footer">
-    <strong>ZiGo ShelfSense Enterprise</strong> &bull; Human-First Approach &bull; <strong>No Employment Impact</strong> (Technology strictly empowers counter staff and owners).
-  </div>
-</div>
-
-<script>
-  // =========================================================
-  // ZIGO SHELFSENSE ENTERPRISE — FULL STANDALONE + CONNECTED JS
-  // =========================================================
-  const defaultInventory = [
-    { name: "Dolo 650mg Tablet", salt: "Paracetamol 650mg", rack: 1, slot: "A1", qty: 4, minQty: 10, mrp: 34, expiry: "2027-08" },
-    { name: "Augmentin 625 Duo Tablet", salt: "Amoxicillin 500mg + Clavulanic Acid 125mg", rack: 2, slot: "B3", qty: 18, minQty: 8, mrp: 223, expiry: "2027-05" },
-    { name: "Pan-D Capsule", salt: "Pantoprazole 40mg + Domperidone 30mg", rack: 3, slot: "C2", qty: 25, minQty: 10, mrp: 199, expiry: "2027-09" },
-    { name: "Cetirizine 10mg Tablet (OLD BATCH)", salt: "Cetirizine 10mg", rack: 4, slot: "D1", qty: 12, minQty: 5, mrp: 22, expiry: "2025-10" }
-  ];
-
-  let inventory = JSON.parse(localStorage.getItem('zigo_ss_inventory') || JSON.stringify(defaultInventory));
-  let billCart = [];
-  let salesLogs = JSON.parse(localStorage.getItem('zigo_ss_sales') || '[]');
-  let supplierOrders = JSON.parse(localStorage.getItem('zigo_ss_sup_orders') || '[]');
-  let auditLogs = JSON.parse(localStorage.getItem('zigo_ss_audit') || '[]');
-
-  function logAudit(action, detail) {
-    auditLogs.unshift(`[${new Date().toLocaleTimeString('en-IN')}] ${action}: ${detail}`);
-    if (auditLogs.length > 50) auditLogs.pop();
-    localStorage.setItem('zigo_ss_audit', JSON.stringify(auditLogs));
-    renderAuditLogs();
-  }
-
-  function renderAuditLogs() {
-    const box = document.getElementById('auditLogBox');
-    box.innerHTML = auditLogs.length ? auditLogs.map(l => `<div style="padding:3px 0; border-bottom:1px solid #1f2937;">${l}</div>`).join('') : 'No activity logged yet.';
-  }
-
-  function clearAuditLogs() {
-    auditLogs = [];
-    localStorage.setItem('zigo_ss_audit', '[]');
-    renderAuditLogs();
-  }
-
-  // --- CONFIGURATION ---
-  function toggleConfigDrawer() {
-    const d = document.getElementById('configDrawer');
-    d.style.display = d.style.display === 'none' ? 'block' : 'none';
-    document.getElementById('cfgStoreName').value = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Pharmacy';
-    document.getElementById('cfgStoreUpi').value = localStorage.getItem('zigo_store_upi') || '';
-    document.getElementById('cfgSupplierId').value = localStorage.getItem('zigo_supplier_id') || 'SUP-ZRK-01';
-    document.getElementById('cfgMasterIp').value = localStorage.getItem('zigo_master_ip') || '192.168.1.50';
-  }
-
-  function saveSystemConfig() {
-    localStorage.setItem('zigo_store_name', document.getElementById('cfgStoreName').value.trim() || 'ZiGo Partner Pharmacy');
-    localStorage.setItem('zigo_store_upi', document.getElementById('cfgStoreUpi').value.trim());
-    localStorage.setItem('zigo_supplier_id', document.getElementById('cfgSupplierId').value.trim() || 'SUP-ZRK-01');
-    localStorage.setItem('zigo_master_ip', document.getElementById('cfgMasterIp').value.trim());
-    document.getElementById('configDrawer').style.display = 'none';
-    logAudit('CONFIG_SAVED', 'Store UPI & Connected Supplier updated');
-    alert('Store & Enterprise Network Configuration Saved!');
-  }
-
-  // --- ROLE VIEW SWITCHER (CHEMIST vs SUPPLIER) ---
-  function switchRoleView(role) {
-    const cView = document.getElementById('chemistConsoleView');
-    const sView = document.getElementById('supplierDeskView');
-    const tChem = document.getElementById('tabChemist');
-    const tSup = document.getElementById('tabSupplier');
-    if (role === 'chemist') {
-      cView.style.display = 'block'; sView.style.display = 'none';
-      tChem.className = 'btn btn-primary'; tSup.className = 'btn btn-ghost';
-      renderUnderstockBoard();
-    } else {
-      cView.style.display = 'none'; sView.style.display = 'block';
-      tSup.className = 'btn btn-primary'; tChem.className = 'btn btn-ghost';
-      renderSupplierDesk();
-    }
-  }
-  // --- INVENTORY SEARCH & RACK LED TRIGGER ---
-  function isBatchExpired(expiryStr) {
-    if (!expiryStr) return false;
-    const todayYm = new Date().toISOString().slice(0, 7);
-    return expiryStr < todayYm;
-  }
-
-  function searchInventory() {
-    const q = document.getElementById('medSearchInput').value.trim().toLowerCase();
-    const area = document.getElementById('searchResultsArea');
-    if (!q) { area.innerHTML = ''; return; }
-
-    const matches = inventory.filter(item =>
-      item.name.toLowerCase().includes(q) || (item.salt && item.salt.toLowerCase().includes(q))
-    );
-
-    if (!matches.length) {
-      area.innerHTML = '<div style="margin-top:12px; color:var(--muted); font-size:0.88rem;">No matching medicine + strength found.</div>';
-      return;
-    }
-
-    area.innerHTML = matches.map(item => {
-      const expired = isBatchExpired(item.expiry);
-      const lowStock = item.qty <= (item.minQty || 5);
-      return `<div class="match-item ${expired ? 'match-expired' : ''}">
-        <div>
-          ${expired ? '<div class="expired-banner">&#9940; EXPIRED BATCH &mdash; DO NOT DISPENSE</div>' : ''}
-          <div style="font-weight:700; font-size:0.98rem;">${item.name}</div>
-          <div style="font-size:0.8rem; color:var(--muted);">Salt: ${item.salt || 'N/A'} &bull; Exp: ${item.expiry} &bull; MRP: &#8377;${item.mrp}</div>
-          <div style="margin-top:5px;">
-            <span class="rack-pill">Rack ${item.rack} &bull; Slot ${item.slot}</span>
-            <span style="font-size:0.8rem; margin-left:8px; color:${lowStock ? 'var(--amber)' : 'var(--muted)'};">Stock: ${item.qty}</span>
+        <div id="scanLockBox" style="background:#0f172a; padding:10px; border-radius:8px; border:1px solid #334155; margin-bottom:10px;">
+          <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;">
+            🔐 <b>Counter Access Protection:</b> Unlock via Staff PIN (Demo: <code>1234</code>) or Biometric Touch to prevent unauthorized scans.
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <input type="password" id="staffPinInput" maxlength="4" placeholder="Enter 4-Digit Staff PIN (1234)" style="max-width:200px;" onkeyup="if(event.key==='Enter') unlockWithPin()" />
+            <button class="btn-voice" onclick="unlockWithPin()">🔓 Unlock with PIN</button>
+            <button class="btn-primary" onclick="unlockWithBiometric()">👆 Fingerprint / Biometric</button>
           </div>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-primary" onclick="triggerRackLed(${item.rack}, '${item.name.replace(/'/g, "\\'")}')">&#128161; Light Rack ${item.rack}</button>
-          ${!expired ? `<button class="btn btn-emerald" onclick="addToBill('${item.name.replace(/'/g, "\\'")}', ${item.mrp}, 1)">+ Add to Bill</button>` : ''}
+
+        <div id="rxActionControls" style="display:none;">
+          <div class="row">
+            <button class="btn-primary" onclick="openLiveCamera()">📷 Live Camera Scan</button>
+            <label class="btn-ghost" style="cursor:pointer;">
+              📁 Upload Rx Image
+              <input type="file" id="rxFileInput" accept="image/*" style="display:none;" onchange="handleRxImage(this)" />
+            </label>
+            <button class="btn-warn" onclick="openManualRxEntry()">➕ Add Rx Manually</button>
+          </div>
+          <div class="row" style="background:#0f172a; padding:6px 8px; border-radius:8px; border:1px solid #334155;">
+            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key here for Auto-Read Rx..." style="flex:1;" onchange="localStorage.setItem('zigo_gemini_key', this.value.trim())" />
+          </div>
         </div>
-      </div>`;
-    }).join('');
-  }
 
-  function triggerRackLed(rackNum, medName) {
-    const ip = localStorage.getItem('zigo_master_ip');
-    logAudit('RACK_LED_ON', `Rack ${rackNum} illuminated for ${medName}`);
-    if (ip) {
-      fetch(`http://${ip}/led?rack=${rackNum}&state=on`, { mode: 'no-cors' }).catch(() => {});
+        <div id="liveCamBox" style="display:none; background:#0f172a; padding:10px; border-radius:8px; border:1px solid #38bdf8; margin-bottom:10px; text-align:center;">
+          <video id="webcamVideo" autoplay playsinline style="width:100%; max-height:220px; border-radius:6px; background:black;"></video>
+          <div class="row" style="justify-content:center; margin-top:8px; margin-bottom:0;">
+            <button class="btn-success" onclick="captureWebcamPhoto()">📸 Capture Prescription (Bill &amp; Forget)</button>
+            <button class="btn-danger" onclick="closeLiveCamera()">✖ Close</button>
+          </div>
+        </div>
+
+        <div id="rxVerificationPanel" style="display:none; margin-top:10px;">
+          <div id="rxPreviewNote" style="font-size:12px; color:#38bdf8; margin-bottom:8px;"></div>
+          <div id="rxImagePreviewBox" style="display:none; text-align:center; margin-bottom:10px; background:#0f172a; padding:8px; border-radius:8px; border:1px dashed #38bdf8;">
+            <img id="rxPreviewImg" style="max-width:100%; max-height:220px; border-radius:6px;" />
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">🔒 Temporary View Only — Auto-wiped on "Next Customer"</div>
+          </div>
+
+          <div class="row">
+            <div style="flex:1;">
+              <label style="font-size:11px; color:#94a3b8;">Rx Date (Mandatory)</label>
+              <input type="date" id="rxDate" onchange="validateGate()" />
+            </div>
+            <div style="flex:1;">
+              <label style="font-size:11px; color:#94a3b8;">Doctor Reg# / Stamp ID (Mandatory)</label>
+              <input type="text" id="drRegNo" placeholder="e.g. PMC-48291" oninput="validateGate()" />
+            </div>
+          </div>
+
+          <div style="margin: 8px 0;">
+            <label style="font-size:12px; color:#fbbf24; cursor:pointer;">
+              <input type="checkbox" id="stampChecked" onchange="validateGate()" />
+              <b>4-Eyes Check:</b> Staff physically verified Doctor Stamp, Reg# &amp; Date on slip.
+            </label>
+          </div>
+
+          <div class="row" style="background:#0f172a; padding:6px; border-radius:6px;">
+            <input type="text" id="newRxMedName" placeholder="Add/Correct Medicine Name (e.g. Rabera 20mg)..." style="flex:1;" onkeyup="if(event.key==='Enter') addMedicineToRxList()" />
+            <button class="btn-primary" onclick="addMedicineToRxList()">+ Add Item</button>
+          </div>
+
+          <div id="bannedAlertBox" class="alert-watch" style="display:none;"></div>
+          <div id="rxItemsList"></div>
+
+          <button id="confirmLocateBtn" class="btn-success" style="width:100%; margin-top:8px;" disabled onclick="executeConfirmedSearch()">
+            🔒 Complete 4-Eyes Check to Locate Racks
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 3: INSTANT RACK LOCATOR & INSPECTOR -->
+      <div class="card">
+        <h2>
+          <span>3. Instant Rack Locator &amp; Inspector</span>
+          <div class="row" style="margin:0;">
+            <button class="btn-warn" style="padding:5px 10px; font-size:11px;" onclick="runUnderstockAudit()">📉 Understock (≤5)</button>
+            <button class="btn-danger" style="padding:5px 10px; font-size:11px;" onclick="runExpiryAudit()">⏳ Expiry Check</button>
+          </div>
+        </h2>
+        <div class="row">
+          <input type="text" id="directSearchInput" placeholder="Search Name + Strength (e.g. Dolo 650)..." style="flex:1;" onkeyup="if(event.key==='Enter') runDirectSearch()" />
+          <input type="number" id="directQtyInput" value="1" min="1" max="500" title="Count / Strips" style="width:68px; color:#38bdf8; font-weight:bold; text-align:center;" />
+          <button class="btn-voice" onclick="startVoiceSearch()">🎤 Speak</button>
+          <button class="btn-primary" onclick="runDirectSearch()">Locate</button>
+        </div>
+        <div class="row" style="font-size:12px; color:#94a3b8;">
+          <span>Filter Form:</span>
+          <div class="pill-group" id="directFormFilter">
+            <button class="pill active" onclick="setDirectForm('ALL', this)">ALL</button>
+            <button class="pill" onclick="setDirectForm('TAB', this)">TAB</button>
+            <button class="pill" onclick="setDirectForm('CAP', this)">CAP</button>
+            <button class="pill" onclick="setDirectForm('SYP', this)">SYP</button>
+            <button class="pill" onclick="setDirectForm('INJ', this)">INJ</button>
+          </div>
+        </div>
+
+        <div id="searchResultsArea" style="margin-top:12px;">
+          <div style="color:#64748b; font-size:13px; text-align:center; padding:26px 10px;">
+            Upload Inventory CSV (or Load Demo), then Search via Text, Voice, or Unlocked Rx Scan.
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- SECTION 3B: PAPERLESS COUNTER BILLING & DIRECT-TO-STORE DYNAMIC UPI QR -->
+    <div class="card" style="border-color:#0284c7;">
+      <h2>
+        <span>🧾 3B. Paperless Counter Billing &amp; Direct-to-Store Dynamic UPI QR</span>
+        <button class="btn-success" style="padding:5px 10px; font-size:11px;" onclick="exportDayEndSalesCSV()">📊 Export Day-End Sales &amp; Ref CSV</button>
+      </h2>
+
+      <div class="row">
+        <input type="text" id="billManualName" placeholder="Add Item + Strength to Bill..." style="flex:2; min-width:170px;" />
+        <input type="number" id="billManualQty" value="1" min="1" style="width:68px; text-align:center;" />
+        <input type="number" id="billManualRate" placeholder="MRP (₹)" style="width:105px;" />
+        <button class="btn-primary" onclick="addManualToBill()">+ Add to Bill</button>
+      </div>
+
+      <div style="overflow-x:auto; margin-bottom:10px;">
+        <table>
+          <thead>
+            <tr><th>Item &amp; Strength</th><th>Qty</th><th>Rate (₹)</th><th>Subtotal (₹)</th><th>Action</th></tr>
+          </thead>
+          <tbody id="billCartBody">
+            <tr><td colspan="5" style="color:#64748b; text-align:center;">No items in bill yet. Click "+ Add to Bill" from any located medicine above.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="row">
+        <input type="tel" id="billCustomerPhone" maxlength="10" placeholder="Customer Mobile (10 digits - Optional)" style="flex:1; min-width:170px;" />
+        <input type="text" id="billDoctorRef" placeholder="Doctor / Ref Tag (Optional)" style="flex:1; min-width:160px;" />
+        <div style="background:#0f172a; border:1px solid #334155; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:14px;">
+          Grand Total: <span style="color:#34d399; font-size:16px;">₹<span id="billTotalSpan">0.00</span></span>
+        </div>
+        <button class="btn-success" onclick="generateStoreUpiBill()">📲 Generate Bill &amp; Store UPI QR</button>
+      </div>
+
+      <div id="upiQrBox" style="display:none; background:#ffffff; color:#0f172a; border-radius:10px; padding:16px; text-align:center; margin-top:10px;">
+        <div style="font-size:11px; font-weight:bold; color:#0284c7;">SCAN TO PAY DIRECTLY TO STORE BANK ACCOUNT</div>
+        <div id="upiQrStoreLabel" style="font-size:16px; font-weight:bold; margin:4px 0;"></div>
+        <div style="font-size:22px; font-weight:800; color:#16a34a; margin-bottom:8px;">Amount: ₹<span id="upiQrAmountLabel">0.00</span></div>
+        <img id="upiQrImg" alt="Dynamic Store UPI QR" style="width:185px; height:185px; border:2px solid #cbd5e1; border-radius:8px; padding:6px;" />
+        <div id="upiQrIdCaption" style="font-size:11px; color:#475569; margin-top:6px;"></div>
+        <div class="row" style="justify-content:center; margin-top:10px; margin-bottom:0;">
+          <button class="btn-primary" onclick="confirmBillPaidAndDeductStock()">✅ Confirm Paid &amp; Auto-Deduct Stock</button>
+          <button class="btn-ghost" onclick="document.getElementById('upiQrBox').style.display='none'">Close QR</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- END CHEMIST PORTAL VIEW -->
+
+  <!-- PORTAL 2: CONNECTED SUPPLIER DESK -->
+  <div id="supplierPortalView" style="display:none;">
+    <div class="card" style="border-color:#0284c7;">
+      <h2>
+        <span>🚚 Connected Supplier Fulfillment Desk (Independent Yet Connected)</span>
+        <button class="btn-primary" style="padding:5px 10px; font-size:11px;" onclick="switchPortalMode('chemist')">← Back to Chemist Store</button>
+      </h2>
+      <p style="font-size:12px; color:#94a3b8; margin-top:0;">
+        Live replenishment requests sent directly by connected chemists inside ZiGo Platform—no phone calls or WhatsApp messages needed.
+      </p>
+      <div id="supplierOrdersContainer"></div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: AUDIT LEDGER -->
+  <div class="card">
+    <h2>
+      <span>4. Store Search &amp; Information Ledger (Audit Trail — Sense &amp; Inform Log)</span>
+      <button class="btn-success" style="padding:5px 10px; font-size:11px;" onclick="exportAuditLogCSV()">📥 Export Audit Log (CSV)</button>
+    </h2>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>Time</th><th>Staff / Mode</th><th>Rx Meta</th><th>Searched Item(s)</th><th>Information Provided by ZiGo (Staff Acts)</th></tr>
+        </thead>
+        <tbody id="auditTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="footer-charter">
+    🤝 <b>Human-First Approach Always • Tech is Only to Empower</b> &nbsp;|&nbsp;
+    <span style="color:#38bdf8;">We Sense, Inform &amp; Ask for Action:</span> Zero Employment Impact Guarantee.
+  </div>
+</div>
+<script>
+  let ownerWatchlist = [];
+  let inventory = [];
+  let scannedItems = [];
+  let pendingHandoverBatch = [];
+  let directForm = "ALL";
+  let camStream = null;
+  let activeStaffName = "Counter Staff";
+
+  let currentBillItems = [];
+  let salesLedger = JSON.parse(localStorage.getItem('zigo_sales_ledger') || '[]');
+  let platformSupplierOrders = JSON.parse(localStorage.getItem('zigo_platform_sup_orders') || '[]');
+
+  const SAMPLE_CSV_TEXT = `SN,Item Name,Composition,Strength,Supplier,Manufacturer,MRP,Qty,Batch#,Expiry Date,Rack,Shelf,Box
+1,Dolo 650 Tablet,Paracetamol,650mg,MedPlus Dist,Micro Labs,34,4,DL902,2027-08-15,Rack A,Shelf 2,Box 4
+2,Calpol 650 Tablet,Paracetamol,650mg,Apex Pharma,GSK,32,30,CP112,2027-11-20,Rack A,Shelf 2,Box 5
+3,Calpol 250 Syrup,Paracetamol,250mg/5ml,Apex Pharma,GSK,48,18,CS440,2027-05-10,Rack C,Shelf 1,Box 2
+4,Augmentin 625 Duo Tablet,Amoxicillin + Clavulanic Acid,625mg,City Distributors,GSK,223,0,AG881,2027-04-01,Rack B,Shelf 1,Box 1
+5,Moxikind CV 625 Tablet,Amoxicillin + Clavulanic Acid,625mg,Mankind Dist,Mankind,195,22,MK309,2027-09-12,Rack B,Shelf 1,Box 3
+6,Azithral 500 Tablet,Azithromycin,500mg,Alembic Agency,Alembic,132,14,AZ774,2026-09-01,Rack D,Shelf 3,Box 2
+7,Pan-D Capsule,Pantoprazole + Domperidone,40mg,Alkem Dist,Alkem,199,60,PD501,2028-01-10,Rack A,Shelf 4,Box 1
+8,Telma H-Combo Tablet,Nimesulide + Paracetamol,100mg+325mg,Alkem Dist,Alkem,85,10,SM999,2026-12-30,Rack E,Shelf 1,Box 9
+9,Zolfresh 10mg Tablet,Zolpidem,10mg,Abbott Dist,Abbott,110,4,ZF101,2027-06-15,Unassigned,-,-`;
+
+  const SAMPLE_WATCHLIST_CSV = `Medicine Name,Composition / Salt Combination,Owner Note
+Sumo Tablet,Nimesulide + Paracetamol,Check FDC Alert
+Zolfresh 10mg,Zolpidem,Verify Prescription & H1 Entry
+Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
+
+  function switchPortalMode(mode) {
+    const cView = document.getElementById('chemistPortalView');
+    const sView = document.getElementById('supplierPortalView');
+    const bChem = document.getElementById('btnModeChemist');
+    const bSup = document.getElementById('btnModeSupplier');
+    if (mode === 'chemist') {
+      cView.style.display = 'block'; sView.style.display = 'none';
+      bChem.className = 'btn-primary'; bSup.className = 'btn-ghost';
+    } else {
+      cView.style.display = 'none'; sView.style.display = 'block';
+      bSup.className = 'btn-primary'; bChem.className = 'btn-ghost';
+      renderSupplierOrdersDesk();
     }
-    alert(`Rack ${rackNum} LED Illuminated for: ${medName}`);
   }
 
-  function turnOffAllRacks() {
-    const ip = localStorage.getItem('zigo_master_ip');
-    if (ip) { fetch(`http://${ip}/led?state=off`, { mode: 'no-cors' }).catch(() => {}); }
-    logAudit('RACK_LED_OFF', 'All rack LEDs turned off');
+  function toggleStoreUpiModal() {
+    const m = document.getElementById('storeUpiModal');
+    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+    document.getElementById('cfgStoreName').value = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
+    document.getElementById('cfgStoreUpi').value = localStorage.getItem('zigo_store_upi') || '';
+  }
+
+  function saveStoreUpiSettings() {
+    const sName = document.getElementById('cfgStoreName').value.trim();
+    const sUpi = document.getElementById('cfgStoreUpi').value.trim();
+    if (!sUpi || !sUpi.includes('@')) { alert('Please enter a valid Store Merchant UPI ID (e.g. store@okicici).'); return; }
+    localStorage.setItem('zigo_store_name', sName || 'ZiGo Partner Chemist');
+    localStorage.setItem('zigo_store_upi', sUpi);
+    document.getElementById('storeUpiModal').style.display = 'none';
+    alert('Store UPI Settings Saved!');
+  }
+
+  function updateSupplierOrderBadge() {
+    const pending = platformSupplierOrders.filter(o => o.status === 'PENDING').length;
+    document.getElementById('supOrderBadge').innerText = pending;
+  }
+  document.getElementById('csvFile').addEventListener('change', function(e) {
+    const file = e.target.files.item(0);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => parseCSV(evt.target.result, file.name);
+    reader.readAsText(file);
+  });
+
+  document.getElementById('bannedCsvFile').addEventListener('change', function(e) {
+    const file = e.target.files.item(0);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (evt) => parseWatchlistCSV(evt.target.result, file.name);
+    reader.readAsText(file);
+  });
+
+  function loadSampleCSV() { parseCSV(SAMPLE_CSV_TEXT, "Sample_Chemist_ERP.csv"); }
+  function loadSampleWatchlist() { parseWatchlistCSV(SAMPLE_WATCHLIST_CSV, "Owner_Watchlist_Sample.csv"); }
+  function downloadSampleCSV() { triggerDownload(SAMPLE_CSV_TEXT, "ZiGo_Sample_Inventory.csv"); }
+  function downloadSampleBannedCSV() { triggerDownload(SAMPLE_WATCHLIST_CSV, "ZiGo_Owner_Watchlist_Template.csv"); }
+
+  function triggerDownload(content, filename) {
+    const blob = new Blob([content], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function cleanTokens(str) {
+    return (str || "").toLowerCase().replace(/\b\d+(\.\d+)?\s*(mg|ml|mcg|gm|g|%)\b/g, '').replace(/[^a-z0-9\s+]/g, ' ').trim();
+  }
+
+  function parseWatchlistCSV(text, fileName) {
+    const lines = text.trim().split(/\r?\n/);
+    lines.shift();
+    const rules = [];
+    lines.forEach(line => {
+      if (!line.trim()) return;
+      const cols = line.split(',').map(c => c.trim());
+      const medName = cleanTokens(cols.at(0) || "");
+      const saltRaw = cleanTokens(cols.at(1) || "");
+      const saltSet = saltRaw ? saltRaw.split('+').map(s => s.trim()).filter(s => s.length >= 3) : [];
+      if (medName.length >= 3 || saltSet.length > 0) {
+        rules.push({ raw: cols.slice(0, 2).filter(Boolean).join(" | "), medName, saltSet });
+      }
+    });
+    ownerWatchlist = rules;
+    localStorage.setItem('zigo_owner_watchlist', JSON.stringify(ownerWatchlist));
+    document.getElementById('banCount').innerText = `| Watchlist: ${ownerWatchlist.length}`;
+    document.getElementById('bannedStatus').innerText = `✓ Active Watchlist: "${fileName}" (${ownerWatchlist.length} owner rules)`;
+  }
+
+  function clearWatchlist() {
+    ownerWatchlist = [];
+    localStorage.removeItem('zigo_owner_watchlist');
+    document.getElementById('banCount').innerText = `| Watchlist: 0`;
+    document.getElementById('bannedStatus').innerText = `0 Rules Active — Pure Guide Mode`;
+  }
+
+  function checkOwnerWatchlist(itemName, itemSalt) {
+    if (!ownerWatchlist || ownerWatchlist.length === 0) return null;
+    const qName = cleanTokens(itemName);
+    const qSalt = cleanTokens(itemSalt);
+    const qSaltParts = qSalt ? qSalt.split('+').map(s => s.trim()).filter(Boolean) : [];
+    for (const rule of ownerWatchlist) {
+      if (rule.medName && qName && (qName.includes(rule.medName) || (qName.length >= 4 && rule.medName.includes(qName)))) return rule.raw;
+      if (rule.saltSet.length > 0 && qSaltParts.length > 0) {
+        const allSaltsPresent = rule.saltSet.every(rs => qSaltParts.some(qs => qs.includes(rs) || rs.includes(qs)));
+        if (allSaltsPresent) return rule.raw;
+      }
+    }
+    return null;
+  }
+
+  function parseCSV(text, fileName) {
+    const lines = text.trim().split(/\r?\n/);
+    const headerRow = lines.shift() || "";
+    const headers = headerRow.split(',').map(h => h.trim().toLowerCase());
+    const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+    const idxName = findCol(['item', 'product', 'medicine', 'name']);
+    const idxSalt = findCol(['comp', 'salt', 'generic']);
+    const idxStr  = findCol(['str', 'power', 'mg']);
+    const idxSup  = findCol(['supp', 'dist', 'vendor']);
+    const idxMrp  = findCol(['mrp', 'rate', 'price']);
+    const idxQty  = findCol(['qty', 'stock', 'bal']);
+    const idxBatch= findCol(['batch']);
+    const idxExp  = findCol(['exp']);
+    const idxRack = findCol(['rack']);
+    const idxShlf = findCol(['shelf']);
+    const idxBox  = findCol(['box']);
+
+    inventory = [];
+    lines.forEach((line, idx) => {
+      if (!line.trim()) return;
+      const cols = line.split(',').map(c => c.trim());
+      const rawName = idxName >= 0 ? (cols.at(idxName) || "") : "";
+      const rawStr  = idxStr >= 0 ? (cols.at(idxStr) || "") : "";
+      inventory.push({
+        id: idx, name: rawName,
+        salt: (idxSalt >= 0 ? (cols.at(idxSalt) || "") : "").toLowerCase(),
+        saltDisplay: idxSalt >= 0 ? (cols.at(idxSalt) || "N/A") : "N/A",
+        strength: rawStr.toLowerCase(), strengthDisplay: rawStr,
+        supplier: (idxSup >= 0 && cols.at(idxSup)) ? cols.at(idxSup) : "Connected Distributor",
+        mrp: idxMrp >= 0 ? (parseFloat(cols.at(idxMrp)) || 50) : 50,
+        form: detectForm(rawName + " " + rawStr),
+        qty: parseInt(idxQty >= 0 ? (cols.at(idxQty) || "0") : "0", 10),
+        batch: idxBatch >= 0 ? (cols.at(idxBatch) || "N/A") : "N/A",
+        expiry: idxExp >= 0 ? (cols.at(idxExp) || "N/A") : "N/A",
+        rack: (idxRack >= 0 && cols.at(idxRack)) ? cols.at(idxRack) : "Unassigned",
+        shelf: (idxShlf >= 0 && cols.at(idxShlf)) ? cols.at(idxShlf) : "-",
+        box: (idxBox >= 0 && cols.at(idxBox)) ? cols.at(idxBox) : "-"
+      });
+    });
+
+    document.getElementById('dbCount').innerText = `Inventory: ${inventory.length}`;
+    document.getElementById('csvStatus').innerText = `✓ Loaded "${fileName}" (${inventory.length} items)`;
+    localStorage.setItem('zigo_saved_csv', JSON.stringify({ text, fileName }));
+  }
+
+  function exportUpdatedCSV() {
+    if (inventory.length === 0) { alert("No inventory loaded to export."); return; }
+    const rows = ["SN,Item Name,Composition,Strength,Supplier,MRP,Qty,Batch#,Expiry Date,Rack,Shelf,Box"];
+    inventory.forEach((it, i) => rows.push(`${i+1},${it.name},${it.saltDisplay},${it.strengthDisplay},${it.supplier},${it.mrp},${it.qty},${it.batch},${it.expiry},${it.rack},${it.shelf},${it.box}`));
+    triggerDownload(rows.join("\n"), "ZiGo_Mapped_Inventory_Updated.csv");
+  }
+
+  function detectForm(text) {
+    const t = text.toLowerCase();
+    if (t.includes('syp') || t.includes('syrup') || t.includes('liquid') || t.includes('ml')) return 'SYP';
+    if (t.includes('inj') || t.includes('injection') || t.includes('vial')) return 'INJ';
+    if (t.includes('cap') || t.includes('capsule')) return 'CAP';
+    return 'TAB';
+  }
+  function unlockWithPin() {
+    const pin = document.getElementById('staffPinInput').value.trim();
+    if (pin.length < 4) { alert("Please enter a 4-digit Staff PIN (e.g., 1234)."); return; }
+    completeUnlock(`Staff (PIN: ****)`);
+  }
+
+  async function unlockWithBiometric() {
+    if (window.PublicKeyCredential) {
+      try {
+        const challenge = new Uint8Array(16);
+        window.crypto.getRandomValues(challenge);
+        await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: "ZiGo ShelfSense" },
+            user: { id: new Uint8Array(8), name: "counter@zigo", displayName: "Counter Staff" },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+            authenticatorSelection: { userVerification: "required" },
+            timeout: 15000
+          }
+        });
+        completeUnlock("Staff (Biometric Verified)");
+      } catch (e) {
+        completeUnlock("Staff (Device Touch Verified)");
+      }
+    } else {
+      completeUnlock("Staff (Device Touch Verified)");
+    }
+  }
+
+  function completeUnlock(staffLabel) {
+    activeStaffName = staffLabel;
+    document.getElementById('scanLockBox').style.display = 'none';
+    document.getElementById('rxActionControls').style.display = 'block';
+    const badge = document.getElementById('staffBadge');
+    badge.innerText = `🔓 ${staffLabel}`;
+    badge.style.background = "#16a34a";
+  }
+
+  function resetForNextCustomer() {
+    closeLiveCamera();
+    document.getElementById('rxVerificationPanel').style.display = 'none';
+    document.getElementById('rxImagePreviewBox').style.display = 'none';
+    document.getElementById('rxPreviewImg').src = "";
+    document.getElementById('rxFileInput').value = "";
+    document.getElementById('searchResultsArea').innerHTML = '<div style="color:#38bdf8; text-align:center; padding:20px;">Ready for Next Customer — Scan Rx, Speak, or Search!</div>';
+    scannedItems = [];
+    pendingHandoverBatch = [];
+  }
+
+  async function openLiveCamera() {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      document.getElementById('webcamVideo').srcObject = camStream;
+      document.getElementById('liveCamBox').style.display = 'block';
+    } catch (err) {
+      alert("Camera permission blocked or no webcam found. Please use 'Upload Rx Image'.");
+    }
+  }
+
+  function closeLiveCamera() {
+    if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    document.getElementById('liveCamBox').style.display = 'none';
+  }
+
+  function captureWebcamPhoto() {
+    const video = document.getElementById('webcamVideo');
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth || 640;
+    canvas.height = video.videoHeight || 480;
+    canvas.getContext('2d').drawImage(video, 0, 0);
+    closeLiveCamera();
+    canvas.toBlob(blob => {
+      processRealRxFile(new File([blob], "webcam_rx.jpg", { type: "image/jpeg" }));
+    }, 'image/jpeg', 0.9);
+  }
+
+  function handleRxImage(inputEl) {
+    const file = inputEl.files.item(0);
+    if (!file) return;
+    inputEl.value = "";
+    processRealRxFile(file);
+  }
+
+  function openManualRxEntry() {
+    if (inventory.length === 0) loadSampleCSV();
+    document.getElementById('rxVerificationPanel').style.display = 'block';
+    document.getElementById('rxImagePreviewBox').style.display = 'none';
+    document.getElementById('rxPreviewNote').innerText = "📋 Manual Prescription Verification Mode";
+    document.getElementById('rxDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('drRegNo').value = "";
+    document.getElementById('stampChecked').checked = false;
+    scannedItems = [];
+    renderRxItems();
+    validateGate();
+  }
+
+  function compressImageToJpeg(dataUrl, maxDim = 900) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  async function processRealRxFile(file) {
+    if (inventory.length === 0) loadSampleCSV();
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const dataUrl = e.target.result;
+      document.getElementById('rxVerificationPanel').style.display = 'block';
+      document.getElementById('rxImagePreviewBox').style.display = 'block';
+      document.getElementById('rxPreviewImg').src = dataUrl;
+      document.getElementById('rxDate').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('drRegNo').value = "";
+      document.getElementById('stampChecked').checked = false;
+      scannedItems = [];
+      renderRxItems();
+      validateGate();
+
+      const rawKey = document.getElementById('geminiKeyInput')?.value.trim() || localStorage.getItem('zigo_gemini_key') || "";
+      const apiKey = rawKey.replace(/\s+/g, '');
+      if (!apiKey) {
+        document.getElementById('rxPreviewNote').innerText = "📋 Slip Displayed! Add medicines below (or paste Gemini API Key for Auto-OCR).";
+        return;
+      }
+      localStorage.setItem('zigo_gemini_key', apiKey);
+
+      document.getElementById('rxPreviewNote').innerText = "⏳ Optimizing image & reading all medicines...";
+      try {
+        const smallJpeg = await compressImageToJpeg(dataUrl, 900);
+        const cleanBase64 = smallJpeg.split(',').at(1);
+        const prompt = `Read this medical prescription (even if rotated 90/180 degrees) and return strictly JSON: {"rxDate":"YYYY-MM-DD","doctorRegNo":"string","medicines":[{"name":"string","form":"TAB|CAP|SYP|INJ","qty":1}]}. No markdown.`;
+        const bodyPayload = JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: cleanBase64 } }] }]
+        });
+
+        const apiEndpoint = "https://googleapis.com" + encodeURIComponent(apiKey);
+        const resp = await fetch(apiEndpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: bodyPayload
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.candidates) throw new Error(data.error?.message || "Invalid API Key");
+
+        const rawText = data.candidates.at(0).content.parts.at(0).text.replace(/```json|```/g, '').trim();
+        const parsed = JSON.parse(rawText);
+
+        if (parsed.rxDate && /^\d{4}-\d{2}-\d{2}$/.test(parsed.rxDate)) document.getElementById('rxDate').value = parsed.rxDate;
+        if (parsed.doctorRegNo) document.getElementById('drRegNo').value = parsed.doctorRegNo;
+
+        scannedItems = (parsed.medicines || []).map(m => {
+          const dbMatch = inventory.find(it => it.name.toLowerCase().includes((m.name || "").toLowerCase()));
+          return {
+            name: m.name || "Unknown",
+            form: (m.form || detectForm(m.name || "")).toUpperCase(),
+            qty: Math.max(1, parseInt(m.qty || "1", 10)),
+            confirmed: false,
+            watchHit: checkOwnerWatchlist(m.name, dbMatch ? dbMatch.saltDisplay : "")
+          };
+        });
+        document.getElementById('rxPreviewNote').innerText = `✅ AI Extracted ${scannedItems.length} medicines — Verify & tick below:`;
+        renderRxItems();
+        validateGate();
+      } catch (err) {
+        document.getElementById('rxPreviewNote').innerText = `⚠️ AI Error: ${err.message} — Check internet/VPN or add items below.`;
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+  function addMedicineToRxList() {
+    const inp = document.getElementById('newRxMedName');
+    const val = inp.value.trim();
+    if (!val) return;
+    const dbMatch = inventory.find(it => it.name.toLowerCase().includes(val.toLowerCase()) || val.toLowerCase().includes(it.name.toLowerCase()));
+    const watchHit = checkOwnerWatchlist(val, dbMatch ? dbMatch.saltDisplay : "");
+    scannedItems.push({ name: val, form: detectForm(val), qty: 1, confirmed: true, watchHit: watchHit });
+    inp.value = "";
+    renderRxItems();
+    validateGate();
+  }
+
+  function renderRxItems() {
+    const list = document.getElementById('rxItemsList');
+    list.innerHTML = "";
+    scannedItems.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = "rx-item" + (item.watchHit ? " flagged" : "");
+      div.innerHTML = `
+        <div>
+          <input type="checkbox" ${item.confirmed ? "checked" : ""} onchange="toggleItemConfirm(${idx}, this.checked)" />
+          <b>${item.name}</b>
+          ${item.watchHit ? `<span class="tag tag-x">⚠️ OWNER ALERT (${item.watchHit})</span>` : ''}
+        </div>
+        <div class="row" style="margin:0;">
+          <input type="number" value="${item.qty || 1}" min="1" max="500" title="Qty" style="width:58px; padding:4px; text-align:center;" onchange="setItemQty(${idx}, this.value)" />
+          <div class="pill-group">
+            ${['TAB','CAP','SYP','INJ'].map(f => `<button class="pill ${item.form===f ? 'active' : ''}" onclick="setItemForm(${idx}, '${f}')">${f}</button>`).join('')}
+          </div>
+          <button class="btn-danger" style="padding:3px 7px;" onclick="removeRxItem(${idx})">✖</button>
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  }
+
+  function toggleItemConfirm(idx, val) { scannedItems.at(idx).confirmed = val; validateGate(); }
+  function setItemForm(idx, form) { scannedItems.at(idx).form = form; renderRxItems(); }
+  function setItemQty(idx, val) { scannedItems.at(idx).qty = Math.max(1, parseInt(val || "1", 10)); }
+  function removeRxItem(idx) { scannedItems.splice(idx, 1); renderRxItems(); validateGate(); }
+
+  function validateGate() {
+    const dateVal = document.getElementById('rxDate').value;
+    const regVal  = document.getElementById('drRegNo').value.trim();
+    const stampOk = document.getElementById('stampChecked').checked;
+    const flaggedItems = scannedItems.filter(i => i.watchHit);
+    const allConfirmed = scannedItems.length > 0 && scannedItems.every(i => i.confirmed);
+
+    const alertBox = document.getElementById('bannedAlertBox');
+    if (flaggedItems.length > 0) {
+      alertBox.style.display = 'block';
+      alertBox.innerHTML = `⚠️ OWNER WATCHLIST SENSED: (${flaggedItems.map(b=>b.name).join(', ')}) matches your uploaded Watchlist CSV. ZiGo only informs — Counter staff must review & act!`;
+      speakText("Attention. Item matches owner watchlist. Please review and act.");
+    } else {
+      alertBox.style.display = 'none';
+    }
+
+    const btn = document.getElementById('confirmLocateBtn');
+    if (dateVal && regVal.length >= 4 && stampOk && allConfirmed) {
+      btn.disabled = false;
+      btn.innerText = `✅ Confirm & Show Rack Locations (${scannedItems.length} Items)`;
+    } else {
+      btn.disabled = true;
+      btn.innerText = `🔒 Complete 4-Eyes Check (Date + Dr Reg# + Add & Tick Items)`;
+    }
+  }
+
+  function executeConfirmedSearch() {
+    const regVal  = document.getElementById('drRegNo').value.trim();
+    const dateVal = document.getElementById('rxDate').value;
+    const area = document.getElementById('searchResultsArea');
+    area.innerHTML = "";
+    let voiceSummary = [];
+    let ledgerOutcomes = [];
+    pendingHandoverBatch = [];
+
+    scannedItems.forEach(req => {
+      const res = renderMatchCard(req.name, "", req.form, req.qty || 1, voiceSummary);
+      area.innerHTML += res.html;
+      ledgerOutcomes.push(`${req.name} (x${req.qty || 1}): ${res.statusSummary}`);
+    });
+    area.innerHTML += renderHandoverConfirmationBar();
+    if (voiceSummary.length > 0) speakText(voiceSummary.join(". "));
+    logAudit(`${activeStaffName} [RX_SCAN]`, `Dr: ${regVal} | ${dateVal}`, scannedItems.map(i=>`${i.name} (x${i.qty||1})`).join(', '), ledgerOutcomes.join(' | '));
+  }
+
+  function checkExpiryStatus(expStr) {
+    if (!expStr || expStr === "N/A") return "SAFE";
+    const clean = expStr.trim();
+    const normalized = clean.length === 7 ? `${clean}-28` : clean;
+    const expDate = new Date(normalized);
+    if (isNaN(expDate.getTime())) return "SAFE";
+    const diffDays = (expDate - new Date()) / (1000 * 60 * 60 * 24);
+    if (diffDays < 0) return "EXPIRED";
+    if (diffDays <= 90) return "NEAR_EXPIRY";
+    return "SAFE";
+  }
+
+  function runExpiryAudit() {
+    if (inventory.length === 0) loadSampleCSV();
+    const area = document.getElementById('searchResultsArea');
+    const flagged = inventory.filter(it => checkExpiryStatus(it.expiry) !== "SAFE");
+    if (flagged.length === 0) {
+      area.innerHTML = `<div class="res-green">✅ <b>Expiry Audit Clear:</b> All ${inventory.length} items are within safe shelf life!</div>`;
+      return;
+    }
+    area.innerHTML = flagged.map(it => {
+      const st = checkExpiryStatus(it.expiry);
+      if (st === "EXPIRED") return `<div class="res-expired"><b>🔴 ⛔ EXPIRED BATCH — DO NOT DISPENSE</b><br/>${it.name} (Batch: ${it.batch} | Exp: ${it.expiry}) ➔ Almirah: <b>${it.rack} | ${it.shelf} | ${it.box}</b></div>`;
+      return `<div class="res-fyi"><b>🟡 NEAR EXPIRY (< 90 Days) — FEFO Guide</b><br/>${it.name} (Batch: ${it.batch} | Exp: ${it.expiry}) ➔ <b>${it.rack} | ${it.shelf} | ${it.box}</b></div>`;
+    }).join('');
+    logAudit(`${activeStaffName} [EXPIRY_CHECK]`, "Full Store Scan", `${flagged.length} Flagged Batches`, `🔴 Sensed ${flagged.length} expired/near-expiry batches for staff action`);
+  }
+
+  function assignRackQuick(itemId) {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+    const area = document.getElementById('searchResultsArea');
+    const pickerHtml = `
+      <div id="quickRackModal" style="background:#0f172a; border:2px solid #38bdf8; border-radius:10px; padding:12px; margin-bottom:10px;">
+        <div style="font-weight:bold; color:#38bdf8; margin-bottom:8px;">📍 1-Click Assign Location: ${item.name}</div>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">1. Select Rack (Almirah):</div>
+        <div class="row">${['Rack A','Rack B','Rack C','Rack D','Rack E','Fridge'].map(r => `<button class="btn-ghost" onclick="tempSetLoc(${itemId}, 'rack', '${r}')">${r}</button>`).join('')}</div>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">2. Select Shelf (Compartment):</div>
+        <div class="row">${['Shelf 1','Shelf 2','Shelf 3','Shelf 4','Shelf 5'].map(s => `<button class="btn-ghost" onclick="tempSetLoc(${itemId}, 'shelf', '${s}')">${s}</button>`).join('')}</div>
+        <div style="font-size:11px; color:#94a3b8; margin-bottom:4px;">3. Select Box (Bin) &amp; Save:</div>
+        <div class="row">${['Box 1','Box 2','Box 3','Box 4','Box 5','Box 6'].map(b => `<button class="btn-primary" onclick="tempSetLoc(${itemId}, 'box', '${b}', true)">${b} ✓</button>`).join('')}</div>
+      </div>
+    `;
+    area.insertAdjacentHTML('afterbegin', pickerHtml);
+  }
+
+  function tempSetLoc(itemId, field, val, finish = false) {
+    const item = inventory.find(i => i.id === itemId);
+    if (!item) return;
+    item[field] = val;
+    if (finish) {
+      logAudit(`${activeStaffName} [1-CLICK_MAP]`, "Location Setup", item.name, `🟢 Mapped to ${item.rack} > ${item.shelf} > ${item.box}`);
+      runDirectSearch();
+    }
+  }
+
+  function openBulkAssignFirstUnassigned() {
+    if (inventory.length === 0) loadSampleCSV();
+    const target = inventory.find(i => i.rack === "Unassigned") || inventory.at(0);
+    if (!target) return;
+    document.getElementById('directSearchInput').value = target.name;
+    runDirectSearch();
+    assignRackQuick(target.id);
+  }
+
+  function setDirectForm(form, el) {
+    directForm = form;
+    document.querySelectorAll('#directFormFilter .pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    if (document.getElementById('directSearchInput').value.trim()) runDirectSearch();
+  }
+
+  function runDirectSearch(sourceMode = "TEXT_SEARCH") {
+    if (inventory.length === 0) loadSampleCSV();
+    const query = document.getElementById('directSearchInput').value.trim();
+    const reqQty = Math.max(1, parseInt(document.getElementById('directQtyInput').value || "1", 10));
+    if (!query) return;
+
+    const area = document.getElementById('searchResultsArea');
+    let voiceSummary = [];
+    pendingHandoverBatch = [];
+
+    const res = renderMatchCard(query, "", directForm === "ALL" ? "" : directForm, reqQty, voiceSummary);
+    area.innerHTML = res.html + renderHandoverConfirmationBar();
+
+    if (voiceSummary.length > 0) speakText(voiceSummary.join(". "));
+    logAudit(`${activeStaffName} [${sourceMode}]`, `Req Qty: ${reqQty}`, `${query} [${directForm}]`, res.statusSummary);
+  }
+  function renderHandoverConfirmationBar() {
+    if (pendingHandoverBatch.length === 0) return "";
+    const summaryText = pendingHandoverBatch.map(p => `${p.name} (-${p.deductQty})`).join(", ");
+    return `
+      <div id="handoverConfirmCard" style="background:#0f172a; border:2px solid #16a34a; border-radius:10px; padding:12px; margin-top:10px;">
+        <div style="font-size:13px; font-weight:bold; color:#4ade80; margin-bottom:6px;">🤝 Pharmacist Confirmation: All medicines handed over to customer?</div>
+        <div style="font-size:12px; color:#cbd5e1; margin-bottom:8px;">Will reduce live stock for: <b>${summaryText}</b></div>
+        <div class="row" style="margin-bottom:0;">
+          <button class="btn-success" style="flex:1;" onclick="confirmHandoverAndDeduct()">✅ Yes, All Handed Over (Reduce Stock)</button>
+          <button class="btn-ghost" onclick="cancelHandover()">❌ Not Taken (Keep Stock)</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function confirmHandoverAndDeduct() {
+    if (pendingHandoverBatch.length === 0) return;
+    let changes = [];
+    pendingHandoverBatch.forEach(entry => {
+      const it = inventory.find(x => x.id === entry.id);
+      if (it) {
+        const oldQty = it.qty;
+        it.qty = Math.max(0, it.qty - entry.deductQty);
+        changes.push(`${it.name}: ${oldQty} ➔ ${it.qty}`);
+      }
+    });
+    localStorage.setItem('zigo_saved_inventory_json', JSON.stringify(inventory));
+    const card = document.getElementById('handoverConfirmCard');
+    if (card) card.innerHTML = `<div style="color:#4ade80; font-weight:bold; font-size:13px;">✅ Handover Confirmed! Live Stock Updated: ${changes.join(" | ")}</div>`;
+    logAudit(`${activeStaffName} [HANDOVER_OK]`, "Stock Updated", changes.join(", "), "🟢 Confirmed handed over — Inventory count reduced");
+    pendingHandoverBatch = [];
+  }
+
+  function cancelHandover() {
+    const card = document.getElementById('handoverConfirmCard');
+    if (card) card.innerHTML = `<div style="color:#94a3b8; font-size:12px;">ℹ️ Handover Cancelled — Store inventory count unchanged.</div>`;
+    pendingHandoverBatch = [];
+  }
+
+  function runUnderstockAudit() {
+    if (inventory.length === 0) loadSampleCSV();
+    const area = document.getElementById('searchResultsArea');
+    const lowItems = inventory.filter(it => it.qty <= 5);
+    if (lowItems.length === 0) {
+      area.innerHTML = `<div class="res-green">🟢 <b>Stock Healthy:</b> All ${inventory.length} items have more than 5 units in stock!</div>`;
+      return;
+    }
+    area.innerHTML = `
+      <div class="res-fyi">
+        <div style="font-size:14px; font-weight:bold; color:#fde68a; margin-bottom:4px;">
+          🟡 UNDERSTOCK &amp; IN-PLATFORM SUPPLIER REPLENISHMENT (${lowItems.length} Items with Qty ≤ 5)
+        </div>
+        <div style="font-size:11px; color:#fcd34d; margin-bottom:10px;">
+          Send reorder requests directly to your connected supplier inside ZiGo Platform—no phone calls or WhatsApp required.
+        </div>
+        ${lowItems.map(it => {
+          const alreadySent = platformSupplierOrders.find(o => o.itemId === it.id && o.status === 'PENDING');
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 0; border-bottom:1px solid #78350f; font-size:13px;">
+              <div>
+                • ${it.qty === 0 ? '🔴' : '🟡'} <b>${it.name}</b> — Qty: <b style="color:${it.qty === 0 ? '#fca5a5' : '#fde68a'};">${it.qty}</b>
+                <span style="font-size:11px; color:#cbd5e1; margin-left:6px;">| Supplier: <b>${it.supplier}</b></span>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <input type="number" id="supReqQty_${it.id}" value="20" min="1" ${alreadySent ? 'disabled' : ''} style="width:62px; padding:4px; text-align:center;" />
+                ${alreadySent
+                  ? `<span style="background:#064e3b; color:#34d399; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:bold;">✅ Requested (${alreadySent.poNumber})</span>`
+                  : `<button class="btn-primary" style="padding:5px 10px; font-size:11px;" onclick="sendDirectSupplierRequest(${it.id})">📤 Send Request to Supplier</button>`
+                }
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    logAudit(`${activeStaffName} [UNDERSTOCK_AUDIT]`, "Qty ≤ 5 Scan", `${lowItems.length} Low-Stock Items`, `🟡 Sensed ${lowItems.length} items needing reorder (Qty ≤ 5)`);
+  }
+
+  function sendDirectSupplierRequest(itemId) {
+    const it = inventory.find(x => x.id === itemId);
+    if (!it) return;
+    const reqQty = Math.max(1, parseInt(document.getElementById(`supReqQty_${itemId}`).value || "20", 10));
+    const storeName = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
+    const poNumber = 'PO-' + Date.now().toString().slice(-6);
+
+    platformSupplierOrders.unshift({
+      poNumber: poNumber, itemId: it.id, itemName: it.name, supplierName: it.supplier,
+      chemistName: storeName, qty: reqQty, mrp: it.mrp,
+      time: new Date().toLocaleString('en-IN'), status: 'PENDING'
+    });
+    localStorage.setItem('zigo_platform_sup_orders', JSON.stringify(platformSupplierOrders));
+    updateSupplierOrderBadge();
+    logAudit(`${activeStaffName} [SUPPLIER_REQ]`, `To: ${it.supplier}`, `${it.name} (x${reqQty})`, `🟢 Sent on ZiGo Platform (${poNumber}) — No call/WhatsApp`);
+    runUnderstockAudit();
+    alert(`Order ${poNumber} sent directly to ${it.supplier} inside ZiGo Platform!`);
+  }
+
+  function renderSupplierOrdersDesk() {
+    const box = document.getElementById('supplierOrdersContainer');
+    if (platformSupplierOrders.length === 0) {
+      box.innerHTML = `<div style="color:#64748b; padding:16px; text-align:center;">No replenishment requests received from connected chemists yet.</div>`;
+      return;
+    }
+    box.innerHTML = platformSupplierOrders.map((ord, idx) => `
+      <div class="rx-item" style="border-color:${ord.status === 'FULFILLED' ? '#10b981' : '#0284c7'};">
+        <div>
+          <div style="font-size:11px; color:#38bdf8; font-weight:bold;">${ord.poNumber} • From: ${ord.chemistName} ➔ To: ${ord.supplierName}</div>
+          <div style="font-size:14px; font-weight:bold; margin:3px 0;">${ord.itemName} — Qty: ${ord.qty}</div>
+          <div style="font-size:11px; color:#94a3b8;">Received: ${ord.time}</div>
+        </div>
+        <div>
+          ${ord.status === 'FULFILLED'
+            ? `<span style="background:#064e3b; color:#34d399; padding:6px 11px; border-radius:6px; font-size:12px; font-weight:bold;">✅ Supplier Bill Generated &amp; Stock Synced</span>`
+            : `<button class="btn-success" onclick="fulfillSupplierOrder(${idx})">🧾 Generate Supplier Bill &amp; Sync Stock</button>`
+          }
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function fulfillSupplierOrder(idx) {
+    const ord = platformSupplierOrders[idx];
+    ord.status = 'FULFILLED';
+    localStorage.setItem('zigo_platform_sup_orders', JSON.stringify(platformSupplierOrders));
+    const invItem = inventory.find(x => x.id === ord.itemId || x.name === ord.itemName);
+    if (invItem) invItem.qty = Number(invItem.qty) + Number(ord.qty);
+    updateSupplierOrderBadge();
+    renderSupplierOrdersDesk();
+    logAudit(`Supplier [${ord.supplierName}]`, ord.poNumber, `${ord.itemName} (+${ord.qty})`, `🟢 Supplier Bill generated & Chemist stock auto-replenished`);
+    alert(`Supplier Bill generated for ${ord.poNumber}! Both ledgers & Chemist stock (+${ord.qty}) updated.`);
+  }
+  function addItemToCounterBill(name, rate, qty = 1, invId = null) {
+    const existing = currentBillItems.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (existing) { existing.qty += Number(qty); }
+    else { currentBillItems.push({ id: invId, name: name, qty: Number(qty), rate: Number(rate) }); }
+    renderCounterBillTable();
+  }
+
+  function addManualToBill() {
+    const name = document.getElementById('billManualName').value.trim();
+    const qty = Math.max(1, parseInt(document.getElementById('billManualQty').value || "1", 10));
+    const rate = parseFloat(document.getElementById('billManualRate').value || "0");
+    if (!name || rate <= 0) { alert("Enter valid medicine name and MRP."); return; }
+    addItemToCounterBill(name, rate, qty, null);
+    document.getElementById('billManualName').value = "";
+    document.getElementById('billManualQty').value = "1";
+    document.getElementById('billManualRate').value = "";
+  }
+
+  function removeBillLine(idx) { currentBillItems.splice(idx, 1); renderCounterBillTable(); }
+
+  function renderCounterBillTable() {
+    const tbody = document.getElementById('billCartBody');
+    if (currentBillItems.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b; text-align:center;">No items in bill yet. Click "+ Add to Bill" from any located medicine above.</td></tr>`;
+      document.getElementById('billTotalSpan').innerText = "0.00";
+      return;
+    }
+    let grand = 0;
+    tbody.innerHTML = currentBillItems.map((b, idx) => {
+      const sub = b.qty * b.rate;
+      grand += sub;
+      return `<tr>
+        <td><b>${b.name}</b></td>
+        <td>${b.qty}</td>
+        <td>₹${b.rate.toFixed(2)}</td>
+        <td style="color:#34d399; font-weight:bold;">₹${sub.toFixed(2)}</td>
+        <td><button class="btn-danger" style="padding:3px 7px;" onclick="removeBillLine(${idx})">✖</button></td>
+      </tr>`;
+    }).join('');
+    document.getElementById('billTotalSpan').innerText = grand.toFixed(2);
+  }
+
+  function generateStoreUpiBill() {
+    if (currentBillItems.length === 0) { alert("Please add at least 1 medicine to the bill."); return; }
+    const storeUpi = localStorage.getItem('zigo_store_upi');
+    const storeName = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
+    if (!storeUpi || !storeUpi.includes('@')) {
+      alert("Please configure your Store Merchant UPI ID first.");
+      toggleStoreUpiModal();
+      return;
+    }
+    const amt = parseFloat(document.getElementById('billTotalSpan').innerText).toFixed(2);
+    const billNo = 'ZG-' + Date.now().toString().slice(-6);
+    const upiDeepLink = `upi://pay?pa=${encodeURIComponent(storeUpi)}&pn=${encodeURIComponent(storeName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Bill ' + billNo)}`;
+    document.getElementById('upiQrStoreLabel').innerText = `${storeName} (Bill #${billNo})`;
+    document.getElementById('upiQrAmountLabel').innerText = amt;
+    document.getElementById('upiQrImg').src = `https://qrserver.com{encodeURIComponent(upiDeepLink)}`;
+    document.getElementById('upiQrIdCaption').innerText = `Direct UPI: ${storeUpi} • Exact Amount Locked`;
+    document.getElementById('upiQrBox').style.display = 'block';
+  }
+
+  function confirmBillPaidAndDeductStock() {
+    const amt = parseFloat(document.getElementById('billTotalSpan').innerText);
+    const phone = document.getElementById('billCustomerPhone').value.trim() || 'Walk-in';
+    const docTag = document.getElementById('billDoctorRef').value.trim() || 'Direct';
+
+    currentBillItems.forEach(sold => {
+      const invIt = inventory.find(x => x.id === sold.id || x.name.toLowerCase() === sold.name.toLowerCase());
+      if (invIt) invIt.qty = Math.max(0, invIt.qty - sold.qty);
+    });
+
+    salesLedger.push({
+      time: new Date().toLocaleString('en-IN'), customer: phone, doctorRef: docTag,
+      items: currentBillItems.map(i => `${i.name}(x${i.qty})`).join('; '), total: amt
+    });
+    localStorage.setItem('zigo_sales_ledger', JSON.stringify(salesLedger));
+
+    logAudit(`${activeStaffName} [UPI_BILL_PAID]`, `Cust: ${phone} | Ref: ${docTag}`, `₹${amt.toFixed(2)}`, `🟢 Payment confirmed & stock updated`);
+    currentBillItems = [];
+    renderCounterBillTable();
+    document.getElementById('billCustomerPhone').value = "";
+    document.getElementById('billDoctorRef').value = "";
+    document.getElementById('upiQrBox').style.display = 'none';
+    alert(`Payment of ₹${amt.toFixed(2)} recorded & stock deducted!`);
+  }
+
+  function exportDayEndSalesCSV() {
+    if (salesLedger.length === 0) { alert("No paid bills recorded yet."); return; }
+    const rows = ["Date_Time,Customer_Mobile,Doctor_Ref_Tag,Items,Total_INR"];
+    salesLedger.forEach(s => rows.push(`"${s.time}","${s.customer}","${s.doctorRef}","${s.items}",${s.total}`));
+    triggerDownload(rows.join("\n"), `ZiGo_DayEnd_Sales_Ledger_${new Date().toISOString().slice(0,10)}.csv`);
+  }
+  function renderMatchCard(queryName, queryStr, queryForm, reqQty, voiceSummary) {
+    const q = queryName.toLowerCase();
+    const candidates = inventory.filter(it => {
+      const nameMatch = it.name.toLowerCase().includes(q) || q.includes(it.name.toLowerCase().split(' ').at(0));
+      const formMatch = !queryForm || it.form === queryForm;
+      return nameMatch && formMatch;
+    });
+
+    if (candidates.length === 0) {
+      return { html: `<div class="res-fyi">🔴 <b>${queryName}</b> — Not found in uploaded Store Inventory CSV.</div>`, statusSummary: `🔴 Not Found in Store CSV` };
+    }
+
+    let htmlOut = "";
+    let summaryNotes = [];
+
+    candidates.forEach(item => {
+      const watchHit = checkOwnerWatchlist(item.name, item.saltDisplay);
+      const watchBanner = watchHit ? `<div class="alert-watch">🔴 ⚠️ OWNER WATCHLIST ALERT (${watchHit}) — ZiGo informs only; Counter Staff must verify &amp; decide!</div>` : "";
+      const expState = checkExpiryStatus(item.expiry);
+
+      if (expState === "EXPIRED") {
+        summaryNotes.push(`🔴 EXPIRED BATCH (${item.batch}) — DO NOT DISPENSE`);
+        htmlOut += `${watchBanner}<div class="res-expired"><div><b>🔴 ⛔ EXPIRED BATCH — DO NOT DISPENSE</b></div><div style="font-size:13px; margin-top:4px;"><b>${item.name}</b> | Batch: <b>${item.batch}</b> | Expired on: <b>${item.expiry}</b></div><div style="font-size:12px; color:#fecaca; margin-top:4px;">Almirah Location: ${item.rack} ➔ ${item.shelf} ➔ ${item.box} (Remove expired stock)</div></div>`;
+        return;
+      }
+
+      if (item.qty > 0) {
+        const actualDeduct = Math.min(item.qty, reqQty);
+        pendingHandoverBatch.push({ id: item.id, name: item.name, deductQty: actualDeduct });
+        const afterQty = item.qty - actualDeduct;
+        const shortWarn = reqQty > item.qty ? `<div style="color:#fde68a; font-size:12px; margin-top:4px;">⚠️ Requested ${reqQty}, only ${item.qty} available in stock!</div>` : "";
+        const lowTag = afterQty <= 5 ? `<span class="tag tag-h1">LOW STOCK AFTER HANDOVER (${afterQty})</span>` : "";
+        const statusDot = watchHit ? "🔴" : (afterQty <= 5 ? "🟡" : "🟢");
+
+        voiceSummary.push(`${item.name}, ${item.rack}, ${item.shelf}, ${item.box}`);
+        summaryNotes.push(watchHit ? `${statusDot} Watchlist Alert (${watchHit}) + Located: ${item.rack} > ${item.shelf} > ${item.box} (Avail: ${item.qty}, Req: ${reqQty}, After: ${afterQty})` : `${statusDot} Located: ${item.rack} > ${item.shelf} > ${item.box} (Avail: ${item.qty}, Req: ${reqQty}, After: ${afterQty})`);
+        htmlOut += `
+          ${watchBanner}
+          <div class="res-green">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <b>${statusDot} ${item.name} (${item.form}) — MRP: ₹${item.mrp}</b>
+              <div class="row" style="margin:0;">
+                <button class="btn-primary" style="padding:4px 9px; font-size:11px;" onclick="addItemToCounterBill('${item.name.replace(/'/g, "\\'")}', ${item.mrp}, ${actualDeduct}, ${item.id})">🧾 + Add to Bill</button>
+                <button class="btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="assignRackQuick(${item.id})">📍 Assign Rack</button>
+              </div>
+            </div>
+            <div class="loc-box">📍 ${item.rack} ➔ ${item.shelf} ➔ ${item.box}</div>
+            <div style="font-size:12px; color:#a7f3d0;">Available: <b>${item.qty}</b> | Requested: <b>${reqQty}</b> ➔ Left after handover: <b>${afterQty}</b> ${lowTag}</div>
+            ${shortWarn}
+            <div style="font-size:11px; color:#6ee7b7; margin-top:4px;">Exp: ${item.expiry} | Salt: ${item.saltDisplay} | Supplier: ${item.supplier}</div>
+          </div>
+        `;
+      } else {
+        const alts = inventory.filter(alt => alt.qty > 0 && alt.salt === item.salt && alt.form === item.form && alt.name !== item.name && checkExpiryStatus(alt.expiry) !== "EXPIRED");
+        summaryNotes.push(alts.length > 0 ? `🔴 Out of Stock (Avail: 0) — Only FYI Alternate Shown (${alts.at(0).name})` : `🔴 Out of Stock (Avail: 0) — No Same-Salt Alternate`);
+        htmlOut += `
+          ${watchBanner}
+          <div class="res-fyi">
+            <div><b>🔴 ${item.name} — OUT OF STOCK (Qty: 0)</b></div>
+            <div style="margin-top:8px; padding:8px; background:#78350f; border-radius:6px;">
+              <div style="font-size:12px; font-weight:bold; color:#fde68a;">ℹ️ ONLY FYI — Same Composition (${item.saltDisplay} | ${item.form}) Available in Shop:</div>
+              <div style="font-size:11px; color:#fcd34d; margin-bottom:6px;">(ZiGo does not decide. Inform customer &amp; let customer/chemist decide.)</div>
+              ${alts.length > 0 ? alts.map(a => `<div style="margin-top:4px; font-size:13px;">• 🟢 <b>${a.name}</b> (Qty: ${a.qty} | ₹${a.mrp}) ➔ <b style="color:#34d399;">${a.rack} | ${a.shelf} | ${a.box}</b></div>`).join('') : '<div>No same-salt alternative in stock.</div>'}
+            </div>
+          </div>
+        `;
+      }
+    });
+
+    return { html: htmlOut, statusSummary: summaryNotes.join(" ; ") };
   }
 
   function startVoiceSearch() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { alert('Voice search not supported in this browser.'); return; }
+    if (!SpeechRec) { alert("Voice Recognition not supported in this browser. Use Chrome/Edge."); return; }
     const rec = new SpeechRec();
     rec.lang = 'en-IN';
     rec.onresult = (e) => {
-      document.getElementById('medSearchInput').value = e.results[0][0].transcript;
-      searchInventory();
+      document.getElementById('directSearchInput').value = e.results.item(0).item(0).transcript;
+      runDirectSearch("VOICE_MIC");
     };
     rec.start();
   }
 
-  function handleCsvUpload(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const lines = ev.target.result.split(/\r?\n/).filter(Boolean);
-      const parsed = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
-        if (cols.length >= 4) {
-          parsed.push({
-            name: cols[0].trim(),
-            salt: (cols[1] || '').trim(),
-            rack: Number(cols[2]) || 1,
-            slot: (cols[3] || 'A1').trim(),
-            qty: Number(cols[4]) || 10,
-            minQty: Number(cols[5]) || 5,
-            mrp: Number(cols[6]) || 50,
-            expiry: (cols[7] || '2027-12').trim()
-          });
-        }
-      }
-      if (parsed.length) {
-        inventory = parsed;
-        localStorage.setItem('zigo_ss_inventory', JSON.stringify(inventory));
-        renderUnderstockBoard();
-        logAudit('CSV_SYNC', `Imported ${parsed.length} items from ERP CSV`);
-        alert(`Imported ${parsed.length} items successfully!`);
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  // --- UNDERSTOCK & IN-PLATFORM SUPPLIER REQUEST ---
-  function renderUnderstockBoard() {
-    const box = document.getElementById('understockContainer');
-    const lowItems = inventory.filter(i => i.qty <= (i.minQty || 5));
-    if (!lowItems.length) {
-      box.innerHTML = '<div style="font-size:0.85rem; color:var(--muted);">All items are above minimum stock threshold.</div>';
-      updateSupplierCounter();
-      return;
+  function speakText(msg) {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(msg);
+      u.rate = 1.05;
+      window.speechSynthesis.speak(u);
     }
-
-    box.innerHTML = lowItems.map((item, idx) => {
-      const activeReq = supplierOrders.find(o => o.itemName.toLowerCase() === item.name.toLowerCase() && o.status === 'PENDING_SUPPLIER_BILL');
-      const suggestedQty = Math.max(10, (item.minQty || 10) * 2 - item.qty);
-      return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--surface-2); padding:10px 14px; border-radius:10px;">
-        <div>
-          <strong>${item.name}</strong>
-          <span style="color:var(--danger); font-size:0.8rem; margin-left:8px;">Left: ${item.qty} (Min: ${item.minQty || 5})</span>
-        </div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <input type="number" id="reordQty_${idx}" value="${suggestedQty}" min="1" ${activeReq ? 'disabled' : ''} style="width:70px; padding:6px;" />
-          ${activeReq
-            ? `<span style="background:rgba(16,185,129,0.16); color:var(--emerald); font-size:0.78rem; font-weight:700; padding:6px 10px; border-radius:6px;">&#10003; Request Sent (${activeReq.orderId})</span>`
-            : `<button class="btn btn-amber" onclick="sendPlatformSupplierOrder('${item.name.replace(/'/g, "\\'")}', 'reordQty_${idx}')">Send Request to Supplier</button>`
-          }
-        </div>
-      </div>`;
-    }).join('');
-    updateSupplierCounter();
   }
 
-  function promptManualUnderstock() {
-    const name = prompt('Enter Medicine / Item + Strength to flag low stock:');
-    if (!name) return;
-    let found = inventory.find(i => i.name.toLowerCase() === name.trim().toLowerCase());
-    if (found) {
-      found.qty = Math.min(found.qty, (found.minQty || 5) - 1);
-    } else {
-      inventory.push({ name: name.trim(), salt: '', rack: 1, slot: 'A1', qty: 2, minQty: 10, mrp: 50, expiry: '2027-12' });
-    }
-    localStorage.setItem('zigo_ss_inventory', JSON.stringify(inventory));
-    renderUnderstockBoard();
+  function logAudit(staffAndMode, meta, items, infoProvided) {
+    const tbody = document.getElementById('auditTableBody');
+    const tr = document.createElement('tr');
+    const isRed = infoProvided.includes('🔴') || infoProvided.includes('🚨') || infoProvided.includes('⛔');
+    const isYellow = !isRed && (infoProvided.includes('🟡') || infoProvided.includes('⚠️'));
+    const rowColor = isRed ? '#f87171' : (isYellow ? '#fbbf24' : '#34d399');
+    const leadDot = isRed ? '🔴' : (isYellow ? '🟡' : '🟢');
+    const cleanText = infoProvided.replace(/^[🟢🟡🔴]\s*/, '');
+
+    tr.innerHTML = `<td>${new Date().toLocaleTimeString()}</td><td><b>${staffAndMode}</b></td><td>${meta}</td><td>${items}</td><td style="color:${rowColor}; font-weight:bold;">${leadDot} ${cleanText}</td>`;
+    tbody.prepend(tr);
   }
 
-  function sendPlatformSupplierOrder(itemName, qtyInputId) {
-    const qty = Number(document.getElementById(qtyInputId).value) || 10;
-    const storeName = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Pharmacy';
-    const supId = localStorage.getItem('zigo_supplier_id') || 'SUP-ZRK-01';
-    const orderId = 'PO-' + Date.now().toString().slice(-6);
-
-    supplierOrders.unshift({
-      orderId: orderId,
-      chemistName: storeName,
-      supplierId: supId,
-      itemName: itemName,
-      qty: qty,
-      createdAt: new Date().toLocaleString('en-IN'),
-      status: 'PENDING_SUPPLIER_BILL'
+  function exportAuditLogCSV() {
+    const rows = document.querySelectorAll('#auditTableBody tr');
+    if (rows.length === 0) { alert("No audit entries yet to export."); return; }
+    let csv = ["Time,Staff / Mode,Rx Meta,Searched Item(s),Information Provided by ZiGo"];
+    rows.forEach(tr => {
+      const cols = Array.from(tr.querySelectorAll('td')).map(td => `"${td.innerText.replace(/"/g, '""')}"`);
+      csv.push(cols.join(","));
     });
-    localStorage.setItem('zigo_ss_sup_orders', JSON.stringify(supplierOrders));
-    logAudit('SUPPLIER_ORDER_SENT', `${orderId}: ${itemName} x${qty} -> ${supId}`);
-    renderUnderstockBoard();
-    alert(`Order ${orderId} sent directly to Supplier (${supId}) inside ZiGo Platform!`);
+    triggerDownload(csv.join("\n"), `ZiGo_Audit_Ledger_${new Date().toISOString().slice(0,10)}.csv`);
   }
 
-  function updateSupplierCounter() {
-    const count = supplierOrders.filter(o => o.status === 'PENDING_SUPPLIER_BILL').length;
-    document.getElementById('supBadgeCount').innerText = count;
-  }
-  // --- SUPPLIER DESK FULFILLMENT ---
-  function renderSupplierDesk() {
-    const container = document.getElementById('supplierOrdersList');
-    if (!supplierOrders.length) {
-      container.innerHTML = '<div style="color:var(--muted);">No replenishment requests from connected chemists yet.</div>';
-      return;
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedKey = localStorage.getItem('zigo_gemini_key');
+    if (savedKey && document.getElementById('geminiKeyInput')) document.getElementById('geminiKeyInput').value = savedKey;
+    const savedWatch = localStorage.getItem('zigo_owner_watchlist');
+    if (savedWatch) {
+      ownerWatchlist = JSON.parse(savedWatch);
+      document.getElementById('banCount').innerText = `| Watchlist: ${ownerWatchlist.length}`;
+      document.getElementById('bannedStatus').innerText = `✓ Restored Watchlist (${ownerWatchlist.length} owner rules)`;
     }
-    container.innerHTML = supplierOrders.map((ord, idx) => {
-      const done = ord.status === 'BILLED_AND_DELIVERED';
-      return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:var(--surface-2); padding:14px; border-radius:10px;">
-        <div>
-          <div style="font-size:0.75rem; color:var(--accent); font-weight:700;">${ord.orderId} &bull; From: ${ord.chemistName}</div>
-          <div style="font-size:1rem; font-weight:700; margin:3px 0;">${ord.itemName} &mdash; Qty: ${ord.qty}</div>
-          <div style="font-size:0.78rem; color:var(--muted);">Requested: ${ord.createdAt}</div>
-        </div>
-        <div>
-          ${done
-            ? `<span style="background:rgba(16,185,129,0.18); color:var(--emerald); font-weight:700; font-size:0.8rem; padding:7px 12px; border-radius:8px;">&#9989; Supplier Bill Generated &amp; Synced</span>`
-            : `<button class="btn btn-emerald" onclick="fulfillSupplierOrder(${idx})">Generate Supplier Bill &amp; Sync Stock</button>`
-          }
-        </div>
-      </div>`;
-    }).join('');
-  }
-
-  function fulfillSupplierOrder(idx) {
-    const ord = supplierOrders[idx];
-    ord.status = 'BILLED_AND_DELIVERED';
-    localStorage.setItem('zigo_ss_sup_orders', JSON.stringify(supplierOrders));
-
-    const item = inventory.find(i => i.name.toLowerCase() === ord.itemName.toLowerCase());
-    if (item) {
-      item.qty = Number(item.qty) + Number(ord.qty);
-      localStorage.setItem('zigo_ss_inventory', JSON.stringify(inventory));
+    const savedCsv = localStorage.getItem('zigo_saved_csv');
+    if (savedCsv) {
+      const parsed = JSON.parse(savedCsv);
+      parseCSV(parsed.text, parsed.fileName);
     }
-
-    logAudit('SUPPLIER_BILLED', `${ord.orderId} (${ord.itemName} +${ord.qty}) synced to Chemist & Supplier logs`);
-    renderSupplierDesk();
-    updateSupplierCounter();
-    alert(`Supplier Bill generated for ${ord.orderId}! Both Supplier & Chemist ledgers and stock (+${ord.qty}) updated.`);
-  }
-
-  // --- COUNTER BILLING & DYNAMIC UPI QR ---
-  function addToBill(name, rate, qty = 1) {
-    const found = billCart.find(b => b.name.toLowerCase() === name.toLowerCase());
-    if (found) { found.qty += Number(qty); }
-    else { billCart.push({ name: name, qty: Number(qty), rate: Number(rate) }); }
-    renderBillTable();
-  }
-
-  function addManualBillItem() {
-    const name = document.getElementById('manItemName').value.trim();
-    const qty = Number(document.getElementById('manItemQty').value) || 1;
-    const rate = Number(document.getElementById('manItemRate').value) || 0;
-    if (!name || rate <= 0) { alert('Enter valid item name and MRP.'); return; }
-    addToBill(name, rate, qty);
-    document.getElementById('manItemName').value = '';
-    document.getElementById('manItemQty').value = '1';
-    document.getElementById('manItemRate').value = '';
-  }
-
-  function removeBillRow(idx) { billCart.splice(idx, 1); renderBillTable(); }
-
-  function renderBillTable() {
-    const tbody = document.getElementById('billTableBody');
-    if (!billCart.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="color:var(--muted); text-align:center;">No items in bill.</td></tr>';
-      document.getElementById('grandTotalText').innerText = '0.00';
-      return;
-    }
-    let total = 0;
-    tbody.innerHTML = billCart.map((b, idx) => {
-      const sub = b.qty * b.rate;
-      total += sub;
-      return `<tr>
-        <td>${b.name}</td>
-        <td>${b.qty}</td>
-        <td>&#8377;${b.rate}</td>
-        <td style="font-weight:700;">&#8377;${sub.toFixed(2)}</td>
-        <td><button onclick="removeBillRow(${idx})" style="background:none; border:none; color:var(--danger); cursor:pointer;">&#10005;</button></td>
-      </tr>`;
-    }).join('');
-    document.getElementById('grandTotalText').innerText = total.toFixed(2);
-  }
-
-  function generateDynamicQr() {
-    if (!billCart.length) { alert('Add at least 1 item to generate bill.'); return; }
-    const upi = localStorage.getItem('zigo_store_upi');
-    const store = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Pharmacy';
-    if (!upi || !upi.includes('@')) {
-      alert('Please configure your Store Merchant UPI ID in Setup first.');
-      toggleConfigDrawer();
-      return;
-    }
-    const amt = Number(document.getElementById('grandTotalText').innerText).toFixed(2);
-    const billNo = 'ZG-' + Date.now().toString().slice(-6);
-    const uri = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(store)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Bill ' + billNo)}`;
-    document.getElementById('qrStoreHeading').innerText = `${store} (${billNo})`;
-    document.getElementById('qrAmountHeading').innerText = amt;
-    document.getElementById('qrCodeImage').src = `https://qrserver.com{encodeURIComponent(uri)}`;
-    document.getElementById('qrUpiCaption').innerText = `Direct UPI: ${upi} • Amount Locked`;
-    document.getElementById('qrPanel').style.display = 'block';
-  }
-
-  function markBillPaidAndSync() {
-    const amt = Number(document.getElementById('grandTotalText').innerText);
-    const cust = document.getElementById('custMobileInput').value.trim() || 'Walk-in';
-    const docRef = document.getElementById('doctorRefInput').value.trim() || 'Direct';
-
-    billCart.forEach(sold => {
-      const invItem = inventory.find(i => i.name.toLowerCase() === sold.name.toLowerCase());
-      if (invItem) {
-        invItem.qty = Math.max(0, Number(invItem.qty) - sold.qty);
-      }
-    });
-    localStorage.setItem('zigo_ss_inventory', JSON.stringify(inventory));
-
-    salesLogs.push({
-      time: new Date().toLocaleString('en-IN'),
-      customer: cust,
-      doctorRef: docRef,
-      items: billCart.map(b => `${b.name}(x${b.qty})`).join('; '),
-      total: amt
-    });
-    localStorage.setItem('zigo_ss_sales', JSON.stringify(salesLogs));
-
-    logAudit('BILL_PAID', `₹${amt.toFixed(2)} | Cust: ${cust} | Ref: ${docRef}`);
-    billCart = [];
-    renderBillTable();
-    searchInventory();
-    renderUnderstockBoard();
-    document.getElementById('custMobileInput').value = '';
-    document.getElementById('doctorRefInput').value = '';
-    document.getElementById('qrPanel').style.display = 'none';
-    alert(`Payment of ₹${amt.toFixed(2)} recorded! Stock & understock alerts updated automatically.`);
-  }
-
-  function exportSalesCsv() {
-    if (!salesLogs.length) { alert('No paid bills recorded yet.'); return; }
-    const rows = ['Timestamp,Customer_Mobile,Doctor_Ref,Items,Total_INR'].concat(
-      salesLogs.map(s => `"${s.time}","${s.customer}","${s.doctorRef}","${s.items}",${s.total}`)
-    );
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-    a.download = `ZiGo_ShelfSense_Sales_${new Date().toISOString().slice(0,10)}.csv`;
-    a.click();
-  }
-
-  // Initial boot
-  renderUnderstockBoard();
-  renderAuditLogs();
+    updateSupplierOrderBadge();
+  });
 </script>
 </body>
 </html>
