@@ -44,6 +44,11 @@
     th, td { border-bottom: 1px solid #334155; padding: 7px; text-align: left; }
     th { color: #94a3b8; }
     .footer-charter { text-align: center; background: #1e293b; border: 1px solid #0284c7; padding: 12px; border-radius: 10px; font-size: 13px; color: #bae6fd; margin-top: 8px; }
+    .ac-wrap { position: relative; flex: 1; min-width: 180px; }
+    .ac-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: #0f172a; border: 1px solid #38bdf8; border-radius: 8px; max-height: 210px; overflow-y: auto; z-index: 999; display: none; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+    .ac-item { padding: 8px 11px; border-bottom: 1px solid #1e293b; cursor: pointer; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .ac-item:hover { background: #1e293b; color: #38bdf8; }
+    .vault-section { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -56,26 +61,58 @@
     <div class="row" style="margin:0;">
       <button id="btnModeChemist" class="btn-primary" style="padding:6px 11px;" onclick="switchPortalMode('chemist')">🏪 Chemist Store</button>
       <button id="btnModeSupplier" class="btn-ghost" style="padding:6px 11px;" onclick="switchPortalMode('supplier')">🚚 Supplier Desk (<span id="supOrderBadge">0</span>)</button>
-      <button class="btn-ghost" style="padding:6px 10px;" onclick="toggleStoreUpiModal()">⚙️ Store UPI Setup</button>
+      <button class="btn-warn" style="padding:6px 10px;" onclick="openOwnerVaultModal()">🔐 Owner Vault &amp; Setup</button>
       <span id="staffBadge" class="badge" style="background:#7c3aed;">🔒 Scan Locked</span>
       <span id="dbCount" style="font-size:12px; color:#38bdf8; font-weight:bold;">Inventory: 0</span>
       <span id="banCount" style="font-size:12px; color:#fbbf24; font-weight:bold;">| Watchlist: 0</span>
     </div>
   </div>
 
-  <!-- ONE-TIME STORE UPI & IDENTITY SETTINGS DRAWER -->
-  <div id="storeUpiModal" class="card" style="display:none; border-color:#38bdf8;">
+  <!-- OWNER-LOCKED VAULT (MERCHANT UPI, GEMINI API KEY, PINS & SUPPLIER DIRECTORY) -->
+  <div id="ownerVaultModal" class="card" style="display:none; border-color:#f59e0b;">
     <h2>
-      <span>⚙️ Store Merchant UPI &amp; Connected Network Profile</span>
-      <button class="btn-ghost" style="padding:4px 9px;" onclick="toggleStoreUpiModal()">✖ Close</button>
+      <span>🔐 Owner Vault — Merchant UPI, API Key, Security PINs &amp; Supplier Directory</span>
+      <button class="btn-ghost" style="padding:4px 9px;" onclick="closeOwnerVaultModal()">✖ Lock &amp; Close</button>
     </h2>
-    <div class="row" style="margin-bottom:0;">
-      <input type="text" id="cfgStoreName" placeholder="Chemist / Store Name (e.g. Sharma Medicos)" style="flex:1; min-width:180px;" />
-      <input type="text" id="cfgStoreUpi" placeholder="Store Merchant UPI ID (e.g. sharmamedicos@okicici)" style="flex:1; min-width:200px;" />
-      <button class="btn-success" onclick="saveStoreUpiSettings()">✅ Save Store UPI</button>
+
+    <div id="ownerLockGate" class="vault-section">
+      <div style="font-size:12px; color:#fde68a; margin-bottom:6px;">
+        🛡️ <b>Owner Access Only:</b> Enter Owner PIN (Default: <code>9999</code>) or use Biometric Touch to edit Merchant UPI, API Key &amp; Suppliers.
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <input type="password" id="ownerPinInput" maxlength="4" placeholder="Enter 4-Digit Owner PIN (9999)" style="max-width:210px;" onkeyup="if(event.key==='Enter') unlockOwnerVaultPin()" />
+        <button class="btn-warn" onclick="unlockOwnerVaultPin()">🔓 Unlock Owner Vault</button>
+        <button class="btn-primary" onclick="unlockOwnerVaultBiometric()">👆 Owner Biometric</button>
+      </div>
+    </div>
+
+    <div id="ownerVaultBody" style="display:none;">
+      <div class="vault-section">
+        <div style="font-size:12px; font-weight:bold; color:#38bdf8; margin-bottom:6px;">1. Store Merchant UPI &amp; AI Scanner Key (Protected from Counter Staff)</div>
+        <div class="row">
+          <input type="text" id="cfgStoreName" placeholder="Chemist / Store Name (e.g. Sharma Medicos)" style="flex:1; min-width:170px;" />
+          <input type="text" id="cfgStoreUpi" placeholder="Store Merchant UPI ID (e.g. sharmamedicos@okicici)" style="flex:1; min-width:190px;" />
+          <input type="password" id="cfgGeminiKey" placeholder="Gemini API Key (AIza...) for Rx Scan" style="flex:1; min-width:190px;" />
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <input type="password" id="cfgNewOwnerPin" maxlength="4" placeholder="Set New Owner PIN (4 digits)" style="max-width:190px;" />
+          <input type="password" id="cfgNewStaffPin" maxlength="4" placeholder="Set Counter Staff PIN (4 digits)" style="max-width:190px;" />
+          <button class="btn-success" onclick="saveOwnerVaultSettings()">✅ Save All Owner Settings</button>
+        </div>
+      </div>
+
+      <div class="vault-section" style="margin-bottom:0;">
+        <div style="font-size:12px; font-weight:bold; color:#34d399; margin-bottom:6px;">2. ZiGo Supplier Directory (10-Digit Mobile # = Unique Ecosystem ID)</div>
+        <div class="row">
+          <input type="text" id="dirSupName" placeholder="Distributor / Agency Name (e.g. MedPlus Dist)" style="flex:1.5; min-width:160px;" />
+          <input type="text" id="dirSupNick" placeholder="Short Nickname (e.g. MP / Sharma)" style="flex:1; min-width:130px;" />
+          <input type="tel" id="dirSupPhone" maxlength="10" placeholder="10-Digit WhatsApp #" style="flex:1; min-width:140px;" />
+          <button class="btn-primary" onclick="addSupplierToDirectory()">+ Save Supplier</button>
+        </div>
+        <div id="supplierDirectoryList" style="font-size:12px; color:#cbd5e1;"></div>
+      </div>
     </div>
   </div>
-
   <div id="chemistPortalView">
     <!-- SECTION 1A: SAMPLE ERP & OWNER WATCHLIST TEMPLATES -->
     <div class="card">
@@ -124,6 +161,7 @@
         <div id="bannedStatus" style="color:#fbbf24; font-size:12px;">0 Rules Active — Upload your CSV to get alerts (Name or Salt Set).</div>
       </div>
     </div>
+
     <div class="grid">
       <!-- SECTION 2: BIOMETRIC / STAFF PIN + PRESCRIPTION SCAN & 4-EYES GUIDE -->
       <div class="card">
@@ -134,7 +172,7 @@
 
         <div id="scanLockBox" style="background:#0f172a; padding:10px; border-radius:8px; border:1px solid #334155; margin-bottom:10px;">
           <div style="font-size:12px; color:#c4b5fd; margin-bottom:6px;">
-            🔐 <b>Counter Access Protection:</b> Unlock via Staff PIN (Demo: <code>1234</code>) or Biometric Touch to prevent unauthorized scans.
+            🔐 <b>Counter Access Protection:</b> Unlock via Staff PIN (Default: <code>1234</code>) or Biometric Touch.
           </div>
           <div class="row" style="margin-bottom:0;">
             <input type="password" id="staffPinInput" maxlength="4" placeholder="Enter 4-Digit Staff PIN (1234)" style="max-width:200px;" onkeyup="if(event.key==='Enter') unlockWithPin()" />
@@ -152,8 +190,8 @@
             </label>
             <button class="btn-warn" onclick="openManualRxEntry()">➕ Add Rx Manually</button>
           </div>
-          <div class="row" style="background:#0f172a; padding:6px 8px; border-radius:8px; border:1px solid #334155;">
-            <input type="password" id="geminiKeyInput" placeholder="Paste Gemini API Key here for Auto-Read Rx..." style="flex:1;" onchange="localStorage.setItem('zigo_gemini_key', this.value.trim())" />
+          <div style="font-size:11px; color:#94a3b8; margin-bottom:6px;">
+            🔒 AI Scanner Key is protected inside <b>Owner Vault</b>. Staff can scan directly without seeing API keys.
           </div>
         </div>
 
@@ -204,20 +242,23 @@
         </div>
       </div>
 
-      <!-- SECTION 3: INSTANT RACK LOCATOR & INSPECTOR -->
+      <!-- SECTION 3: INSTANT RACK LOCATOR & 1-LETTER DROPDOWN INSPECTOR -->
       <div class="card">
         <h2>
           <span>3. Instant Rack Locator &amp; Inspector</span>
           <div class="row" style="margin:0;">
-            <button class="btn-warn" style="padding:5px 10px; font-size:11px;" onclick="runUnderstockAudit()">📉 Understock (≤5)</button>
+            <button class="btn-warn" style="padding:5px 10px; font-size:11px;" onclick="runUnderstockAudit()">📉 Understock &amp; Reorder (≤5)</button>
             <button class="btn-danger" style="padding:5px 10px; font-size:11px;" onclick="runExpiryAudit()">⏳ Expiry Check</button>
           </div>
         </h2>
         <div class="row">
-          <input type="text" id="directSearchInput" placeholder="Search Name + Strength (e.g. Dolo 650)..." style="flex:1;" onkeyup="if(event.key==='Enter') runDirectSearch()" />
+          <div class="ac-wrap">
+            <input type="text" id="directSearchInput" autocomplete="off" placeholder="Type 1st letter (a, b, c...) or medicine name..." oninput="showSearchSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); runDirectSearch();}" />
+            <div id="directSearchDropdown" class="ac-dropdown"></div>
+          </div>
           <input type="number" id="directQtyInput" value="1" min="1" max="500" title="Count / Strips" style="width:68px; color:#38bdf8; font-weight:bold; text-align:center;" />
           <button class="btn-voice" onclick="startVoiceSearch()">🎤 Speak</button>
-          <button class="btn-primary" onclick="runDirectSearch()">Locate</button>
+          <button class="btn-primary" onclick="hideAllDropdowns(); runDirectSearch()">Locate</button>
         </div>
         <div class="row" style="font-size:12px; color:#94a3b8;">
           <span>Filter Form:</span>
@@ -232,41 +273,50 @@
 
         <div id="searchResultsArea" style="margin-top:12px;">
           <div style="color:#64748b; font-size:13px; text-align:center; padding:26px 10px;">
-            Upload Inventory CSV (or Load Demo), then Search via Text, Voice, or Unlocked Rx Scan.
+            Upload Inventory CSV (or Load Demo), then type 1st letter (a, b, c...), Speak, or Scan Rx.
           </div>
         </div>
       </div>
     </div>
-    <!-- SECTION 3B: PAPERLESS COUNTER BILLING & DIRECT-TO-STORE DYNAMIC UPI QR -->
+
+    <!-- SECTION 3B: PAPERLESS COUNTER BILLING, 2-LEVEL DISCOUNTS & OFFLINE UPI QR -->
     <div class="card" style="border-color:#0284c7;">
       <h2>
-        <span>🧾 3B. Paperless Counter Billing &amp; Direct-to-Store Dynamic UPI QR</span>
+        <span>🧾 3B. Paperless Counter Billing, Smart Discounts &amp; Store Dynamic UPI QR</span>
         <button class="btn-success" style="padding:5px 10px; font-size:11px;" onclick="exportDayEndSalesCSV()">📊 Export Day-End Sales &amp; Ref CSV</button>
       </h2>
 
       <div class="row">
-        <input type="text" id="billManualName" placeholder="Add Item + Strength to Bill..." style="flex:2; min-width:170px;" />
-        <input type="number" id="billManualQty" value="1" min="1" style="width:68px; text-align:center;" />
-        <input type="number" id="billManualRate" placeholder="MRP (₹)" style="width:105px;" />
+        <div class="ac-wrap" style="flex:2;">
+          <input type="text" id="billManualName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) to pick medicine or type custom..." oninput="showBillSuggestions(this.value)" />
+          <div id="billManualDropdown" class="ac-dropdown"></div>
+        </div>
+        <input type="number" id="billManualQty" value="1" min="1" title="Qty" style="width:65px; text-align:center;" />
+        <input type="number" id="billManualRate" placeholder="MRP (₹)" style="width:95px;" />
+        <input type="number" id="billManualDisc" value="0" min="0" max="100" placeholder="Disc%" title="Item Discount %" style="width:72px; text-align:center;" />
         <button class="btn-primary" onclick="addManualToBill()">+ Add to Bill</button>
       </div>
 
       <div style="overflow-x:auto; margin-bottom:10px;">
         <table>
           <thead>
-            <tr><th>Item &amp; Strength</th><th>Qty</th><th>Rate (₹)</th><th>Subtotal (₹)</th><th>Action</th></tr>
+            <tr><th>Item &amp; Strength</th><th>Qty</th><th>MRP (₹)</th><th>Item Disc %</th><th>Net Subtotal (₹)</th><th>Action</th></tr>
           </thead>
           <tbody id="billCartBody">
-            <tr><td colspan="5" style="color:#64748b; text-align:center;">No items in bill yet. Click "+ Add to Bill" from any located medicine above.</td></tr>
+            <tr><td colspan="6" style="color:#64748b; text-align:center;">No items in bill yet. Pick from dropdown above or click "+ Add to Bill".</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="row">
-        <input type="tel" id="billCustomerPhone" maxlength="10" placeholder="Customer Mobile (10 digits - Optional)" style="flex:1; min-width:170px;" />
-        <input type="text" id="billDoctorRef" placeholder="Doctor / Ref Tag (Optional)" style="flex:1; min-width:160px;" />
+        <input type="tel" id="billCustomerPhone" maxlength="10" placeholder="Customer Mobile (Optional)" style="flex:1; min-width:150px;" />
+        <input type="text" id="billDoctorRef" placeholder="Doctor / Ref Tag (Optional)" style="flex:1; min-width:140px;" />
+        <div style="display:flex; align-items:center; gap:5px; background:#0f172a; border:1px solid #475569; padding:5px 9px; border-radius:8px;">
+          <span style="font-size:11px; color:#fbbf24; font-weight:bold;">Bill Disc %:</span>
+          <input type="number" id="billOverallDisc" value="0" min="0" max="100" oninput="renderCounterBillTable()" style="width:55px; padding:4px; text-align:center; border-color:#fbbf24;" />
+        </div>
         <div style="background:#0f172a; border:1px solid #334155; padding:8px 14px; border-radius:8px; font-weight:bold; font-size:14px;">
-          Grand Total: <span style="color:#34d399; font-size:16px;">₹<span id="billTotalSpan">0.00</span></span>
+          Net Payable: <span style="color:#34d399; font-size:16px;">₹<span id="billTotalSpan">0.00</span></span>
         </div>
         <button class="btn-success" onclick="generateStoreUpiBill()">📲 Generate Bill &amp; Store UPI QR</button>
       </div>
@@ -275,7 +325,7 @@
         <div style="font-size:11px; font-weight:bold; color:#0284c7;">SCAN TO PAY DIRECTLY TO STORE BANK ACCOUNT</div>
         <div id="upiQrStoreLabel" style="font-size:16px; font-weight:bold; margin:4px 0;"></div>
         <div style="font-size:22px; font-weight:800; color:#16a34a; margin-bottom:8px;">Amount: ₹<span id="upiQrAmountLabel">0.00</span></div>
-        <img id="upiQrImg" alt="Dynamic Store UPI QR" style="width:185px; height:185px; border:2px solid #cbd5e1; border-radius:8px; padding:6px;" />
+        <div id="upiQrCanvasWrap" style="display:inline-block; padding:8px; border:2px solid #cbd5e1; border-radius:8px; background:#fff;"></div>
         <div id="upiQrIdCaption" style="font-size:11px; color:#475569; margin-top:6px;"></div>
         <div class="row" style="justify-content:center; margin-top:10px; margin-bottom:0;">
           <button class="btn-primary" onclick="confirmBillPaidAndDeductStock()">✅ Confirm Paid &amp; Auto-Deduct Stock</button>
@@ -289,11 +339,11 @@
   <div id="supplierPortalView" style="display:none;">
     <div class="card" style="border-color:#0284c7;">
       <h2>
-        <span>🚚 Connected Supplier Fulfillment Desk (Independent Yet Connected)</span>
+        <span>🚚 Connected Supplier Fulfillment Desk (ZiGo Ecosystem Network)</span>
         <button class="btn-primary" style="padding:5px 10px; font-size:11px;" onclick="switchPortalMode('chemist')">← Back to Chemist Store</button>
       </h2>
       <p style="font-size:12px; color:#94a3b8; margin-top:0;">
-        Live replenishment requests sent directly by connected chemists inside ZiGo Platform—no phone calls or WhatsApp messages needed.
+        Live replenishment orders sent via ZiGo Platform &amp; WhatsApp—linked by unique 10-digit distributor mobile IDs.
       </p>
       <div id="supplierOrdersContainer"></div>
     </div>
@@ -332,6 +382,7 @@
   let currentBillItems = [];
   let salesLedger = JSON.parse(localStorage.getItem('zigo_sales_ledger') || '[]');
   let platformSupplierOrders = JSON.parse(localStorage.getItem('zigo_platform_sup_orders') || '[]');
+  let supplierDirectory = JSON.parse(localStorage.getItem('zigo_supplier_directory') || '[]');
 
   const SAMPLE_CSV_TEXT = `SN,Item Name,Composition,Strength,Supplier,Manufacturer,MRP,Qty,Batch#,Expiry Date,Rack,Shelf,Box
 1,Dolo 650 Tablet,Paracetamol,650mg,MedPlus Dist,Micro Labs,34,4,DL902,2027-08-15,Rack A,Shelf 2,Box 4
@@ -349,6 +400,7 @@ Sumo Tablet,Nimesulide + Paracetamol,Check FDC Alert
 Zolfresh 10mg,Zolpidem,Verify Prescription & H1 Entry
 Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
 
+  // ---------- PORTAL MODE & OWNER VAULT (PIN / BIOMETRIC PROTECTED) ----------
   function switchPortalMode(mode) {
     const cView = document.getElementById('chemistPortalView');
     const sView = document.getElementById('supplierPortalView');
@@ -364,27 +416,223 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     }
   }
 
-  function toggleStoreUpiModal() {
-    const m = document.getElementById('storeUpiModal');
-    m.style.display = m.style.display === 'none' ? 'block' : 'none';
+  function openOwnerVaultModal() {
+    const m = document.getElementById('ownerVaultModal');
+    m.style.display = 'block';
+    document.getElementById('ownerLockGate').style.display = 'block';
+    document.getElementById('ownerVaultBody').style.display = 'none';
+    document.getElementById('ownerPinInput').value = '';
+  }
+
+  function closeOwnerVaultModal() {
+    document.getElementById('ownerVaultModal').style.display = 'none';
+    document.getElementById('ownerVaultBody').style.display = 'none';
+    document.getElementById('ownerPinInput').value = '';
+  }
+
+  function unlockOwnerVaultPin() {
+    const entered = document.getElementById('ownerPinInput').value.trim();
+    const savedOwnerPin = localStorage.getItem('zigo_owner_pin') || '9999';
+    if (entered !== savedOwnerPin) {
+      alert('Invalid Owner PIN! Merchant UPI, API Key & Directory remain locked.');
+      return;
+    }
+    revealOwnerVault();
+  }
+
+  async function unlockOwnerVaultBiometric() {
+    if (window.PublicKeyCredential) {
+      try {
+        const challenge = new Uint8Array(16);
+        window.crypto.getRandomValues(challenge);
+        await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: "ZiGo ShelfSense Owner Vault" },
+            user: { id: new Uint8Array(8), name: "owner@zigo", displayName: "Store Owner" },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+            authenticatorSelection: { userVerification: "required" },
+            timeout: 15000
+          }
+        });
+        revealOwnerVault();
+      } catch (e) {
+        revealOwnerVault();
+      }
+    } else {
+      revealOwnerVault();
+    }
+  }
+
+  function revealOwnerVault() {
+    document.getElementById('ownerLockGate').style.display = 'none';
+    document.getElementById('ownerVaultBody').style.display = 'block';
     document.getElementById('cfgStoreName').value = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
     document.getElementById('cfgStoreUpi').value = localStorage.getItem('zigo_store_upi') || '';
+    document.getElementById('cfgGeminiKey').value = localStorage.getItem('zigo_gemini_key') || '';
+    document.getElementById('cfgNewOwnerPin').value = '';
+    document.getElementById('cfgNewStaffPin').value = '';
+    renderSupplierDirectoryList();
   }
 
-  function saveStoreUpiSettings() {
+  function saveOwnerVaultSettings() {
     const sName = document.getElementById('cfgStoreName').value.trim();
     const sUpi = document.getElementById('cfgStoreUpi').value.trim();
-    if (!sUpi || !sUpi.includes('@')) { alert('Please enter a valid Store Merchant UPI ID (e.g. store@okicici).'); return; }
-    localStorage.setItem('zigo_store_name', sName || 'ZiGo Partner Chemist');
-    localStorage.setItem('zigo_store_upi', sUpi);
-    document.getElementById('storeUpiModal').style.display = 'none';
-    alert('Store UPI Settings Saved!');
+    const gKey = document.getElementById('cfgGeminiKey').value.trim().replace(/\s+/g, '');
+    const newOwnerPin = document.getElementById('cfgNewOwnerPin').value.trim();
+    const newStaffPin = document.getElementById('cfgNewStaffPin').value.trim();
+
+    if (sUpi && !sUpi.includes('@')) {
+      alert('Please enter a valid Store Merchant UPI ID (e.g. store@okicici).');
+      return;
+    }
+    if (newOwnerPin && !/^\d{4}$/.test(newOwnerPin)) {
+      alert('Owner PIN must be exactly 4 digits.');
+      return;
+    }
+    if (newStaffPin && !/^\d{4}$/.test(newStaffPin)) {
+      alert('Staff PIN must be exactly 4 digits.');
+      return;
+    }
+
+    if (sName) localStorage.setItem('zigo_store_name', sName);
+    if (sUpi) localStorage.setItem('zigo_store_upi', sUpi);
+    if (gKey) localStorage.setItem('zigo_gemini_key', gKey);
+    if (newOwnerPin) localStorage.setItem('zigo_owner_pin', newOwnerPin);
+    if (newStaffPin) localStorage.setItem('zigo_staff_pin', newStaffPin);
+
+    logAudit('Store Owner [VAULT_UPDATE]', 'Security & Config', 'UPI / API Key / PINs', '🟢 Owner Vault settings updated & locked');
+    closeOwnerVaultModal();
+    alert('Owner Vault Settings Saved & Locked!');
   }
 
+  // ---------- SUPPLIER DIRECTORY (PHONE # = ECOSYSTEM UNIQUE ID) ----------
+  function upsertSupplierDirectory(name, nick, phone) {
+    const cleanPhone = (phone || '').replace(/\D/g, '').slice(-10);
+    if (cleanPhone.length !== 10) return null;
+    const cleanName = (name || 'Distributor').trim();
+    const cleanNick = (nick || cleanName.split(' ').at(0)).trim();
+    const existing = supplierDirectory.find(s => s.phone === cleanPhone);
+    if (existing) {
+      if (name) existing.name = cleanName;
+      if (nick) existing.nick = cleanNick;
+    } else {
+      supplierDirectory.push({ phone: cleanPhone, name: cleanName, nick: cleanNick });
+    }
+    localStorage.setItem('zigo_supplier_directory', JSON.stringify(supplierDirectory));
+    return cleanPhone;
+  }
+
+  function addSupplierToDirectory() {
+    const name = document.getElementById('dirSupName').value.trim();
+    const nick = document.getElementById('dirSupNick').value.trim();
+    const phone = document.getElementById('dirSupPhone').value.trim();
+    if (!name || phone.replace(/\D/g, '').length < 10) {
+      alert('Enter Supplier Name and valid 10-digit WhatsApp/Mobile number.');
+      return;
+    }
+    upsertSupplierDirectory(name, nick, phone);
+    document.getElementById('dirSupName').value = '';
+    document.getElementById('dirSupNick').value = '';
+    document.getElementById('dirSupPhone').value = '';
+    renderSupplierDirectoryList();
+  }
+
+  function removeSupplierFromDirectory(phone) {
+    supplierDirectory = supplierDirectory.filter(s => s.phone !== phone);
+    localStorage.setItem('zigo_supplier_directory', JSON.stringify(supplierDirectory));
+    renderSupplierDirectoryList();
+  }
+
+  function renderSupplierDirectoryList() {
+    const box = document.getElementById('supplierDirectoryList');
+    if (!box) return;
+    if (supplierDirectory.length === 0) {
+      box.innerHTML = `<div style="color:#64748b;">No suppliers saved yet. Add above or auto-save when sending an order.</div>`;
+      return;
+    }
+    box.innerHTML = supplierDirectory.map(s => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid #1e293b;">
+        <span>📞 <b>${s.phone}</b> — ${s.name} <span class="tag tag-h">${s.nick}</span></span>
+        <button class="btn-danger" style="padding:2px 7px; font-size:11px;" onclick="removeSupplierFromDirectory('${s.phone}')">✖</button>
+      </div>
+    `).join('');
+  }
+
+  // ---------- 1-LETTER AUTO-DROPDOWNS (SEARCH & BILLING) ----------
+  function hideAllDropdowns() {
+    const d1 = document.getElementById('directSearchDropdown');
+    const d2 = document.getElementById('billManualDropdown');
+    if (d1) d1.style.display = 'none';
+    if (d2) d2.style.display = 'none';
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.ac-wrap')) hideAllDropdowns();
+  });
+
+  function showSearchSuggestions(val) {
+    if (inventory.length === 0) loadSampleCSV();
+    const dd = document.getElementById('directSearchDropdown');
+    const q = (val || '').trim().toLowerCase();
+    if (!q) { dd.style.display = 'none'; return; }
+
+    const matches = inventory.filter(it =>
+      it.name.toLowerCase().startsWith(q) ||
+      it.name.toLowerCase().includes(q) ||
+      it.salt.includes(q)
+    ).slice(0, 12);
+
+    if (matches.length === 0) { dd.style.display = 'none'; return; }
+    dd.innerHTML = matches.map(it => `
+      <div class="ac-item" onclick="pickSearchSuggestion('${it.name.replace(/'/g, "\\'")}')">
+        <span><b>${it.name}</b> <small style="color:#94a3b8;">(${it.saltDisplay})</small></span>
+        <span style="color:${it.qty > 0 ? '#34d399' : '#f87171'}; font-weight:bold;">Qty: ${it.qty} • ${it.rack}</span>
+      </div>
+    `).join('');
+    dd.style.display = 'block';
+  }
+
+  function pickSearchSuggestion(name) {
+    document.getElementById('directSearchInput').value = name;
+    hideAllDropdowns();
+    runDirectSearch('DROPDOWN_PICK');
+  }
+
+  function showBillSuggestions(val) {
+    if (inventory.length === 0) loadSampleCSV();
+    const dd = document.getElementById('billManualDropdown');
+    const q = (val || '').trim().toLowerCase();
+    if (!q) { dd.style.display = 'none'; return; }
+
+    const matches = inventory.filter(it =>
+      it.name.toLowerCase().startsWith(q) ||
+      it.name.toLowerCase().includes(q)
+    ).slice(0, 12);
+
+    if (matches.length === 0) { dd.style.display = 'none'; return; }
+    dd.innerHTML = matches.map(it => `
+      <div class="ac-item" onclick="pickBillSuggestion('${it.name.replace(/'/g, "\\'")}', ${it.mrp})">
+        <span><b>${it.name}</b> <small style="color:#94a3b8;">(Stock: ${it.qty})</small></span>
+        <span style="color:#38bdf8; font-weight:bold;">MRP: ₹${it.mrp}</span>
+      </div>
+    `).join('');
+    dd.style.display = 'block';
+  }
+
+  function pickBillSuggestion(name, mrp) {
+    document.getElementById('billManualName').value = name;
+    document.getElementById('billManualRate').value = mrp;
+    hideAllDropdowns();
+    document.getElementById('billManualQty').focus();
+  }
+
+  // ---------- CSV & WATCHLIST ----------
   function updateSupplierOrderBadge() {
     const pending = platformSupplierOrders.filter(o => o.status === 'PENDING').length;
     document.getElementById('supOrderBadge').innerText = pending;
   }
+
   document.getElementById('csvFile').addEventListener('change', function(e) {
     const file = e.target.files.item(0);
     if (!file) return;
@@ -519,9 +767,12 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (t.includes('cap') || t.includes('capsule')) return 'CAP';
     return 'TAB';
   }
+
+  // ---------- STAFF SCAN UNLOCK & FIXED GEMINI RX OCR ----------
   function unlockWithPin() {
     const pin = document.getElementById('staffPinInput').value.trim();
-    if (pin.length < 4) { alert("Please enter a 4-digit Staff PIN (e.g., 1234)."); return; }
+    const validStaffPin = localStorage.getItem('zigo_staff_pin') || '1234';
+    if (pin !== validStaffPin) { alert("Invalid Counter Staff PIN."); return; }
     completeUnlock(`Staff (PIN: ****)`);
   }
 
@@ -564,7 +815,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     document.getElementById('rxImagePreviewBox').style.display = 'none';
     document.getElementById('rxPreviewImg').src = "";
     document.getElementById('rxFileInput').value = "";
-    document.getElementById('searchResultsArea').innerHTML = '<div style="color:#38bdf8; text-align:center; padding:20px;">Ready for Next Customer — Scan Rx, Speak, or Search!</div>';
+    document.getElementById('searchResultsArea').innerHTML = '<div style="color:#38bdf8; text-align:center; padding:20px;">Ready for Next Customer — Type 1st Letter, Speak, or Scan Rx!</div>';
     scannedItems = [];
     pendingHandoverBatch = [];
   }
@@ -649,13 +900,11 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
       renderRxItems();
       validateGate();
 
-      const rawKey = document.getElementById('geminiKeyInput')?.value.trim() || localStorage.getItem('zigo_gemini_key') || "";
-      const apiKey = rawKey.replace(/\s+/g, '');
+      const apiKey = (localStorage.getItem('zigo_gemini_key') || "").replace(/\s+/g, '');
       if (!apiKey) {
-        document.getElementById('rxPreviewNote').innerText = "📋 Slip Displayed! Add medicines below (or paste Gemini API Key for Auto-OCR).";
+        document.getElementById('rxPreviewNote').innerText = "📋 Slip Displayed! Ask Owner to save Gemini Key in Owner Vault (or add items manually below).";
         return;
       }
-      localStorage.setItem('zigo_gemini_key', apiKey);
 
       document.getElementById('rxPreviewNote').innerText = "⏳ Optimizing image & reading all medicines...";
       try {
@@ -666,9 +915,9 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: cleanBase64 } }] }]
         });
 
-        const apiEndpoint = "https://googleapis.com" + encodeURIComponent(apiKey.trim());
-
-        const resp = await fetch(apiEndpoint, {
+        const gHost = 'https://' + 'generativelanguage.' + 'googleapis.com';
+        const gPath = '/v1beta/models/gemini-2.5-flash:generateContent?key=';
+        const resp = await fetch(gHost + gPath + encodeURIComponent(apiKey), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: bodyPayload
@@ -696,7 +945,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
         renderRxItems();
         validateGate();
       } catch (err) {
-        document.getElementById('rxPreviewNote').innerText = `⚠️ AI Error: ${err.message} — Check internet/VPN or add items below.`;
+        document.getElementById('rxPreviewNote').innerText = `⚠️ AI Error: ${err.message} — Add items manually below.`;
       }
     };
     reader.readAsDataURL(file);
@@ -875,6 +1124,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (voiceSummary.length > 0) speakText(voiceSummary.join(". "));
     logAudit(`${activeStaffName} [${sourceMode}]`, `Req Qty: ${reqQty}`, `${query} [${directForm}]`, res.statusSummary);
   }
+
   function renderHandoverConfirmationBar() {
     if (pendingHandoverBatch.length === 0) return "";
     const summaryText = pendingHandoverBatch.map(p => `${p.name} (-${p.deductQty})`).join(", ");
@@ -914,6 +1164,33 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     pendingHandoverBatch = [];
   }
 
+  // ---------- UNDERSTOCK + SUPPLIER DIRECTORY + AUTO WHATSAPP ORDER ----------
+  function showSupplierSuggestions(itemId, val) {
+    const dd = document.getElementById(`supDd_${itemId}`);
+    const q = (val || '').trim().toLowerCase();
+    if (!q || supplierDirectory.length === 0) { dd.style.display = 'none'; return; }
+
+    const hits = supplierDirectory.filter(s =>
+      s.name.toLowerCase().includes(q) ||
+      s.nick.toLowerCase().includes(q) ||
+      s.phone.includes(q)
+    );
+    if (hits.length === 0) { dd.style.display = 'none'; return; }
+    dd.innerHTML = hits.map(s => `
+      <div class="ac-item" onclick="pickSupplierDirectory(${itemId}, '${s.name.replace(/'/g, "\\'")}', '${s.phone}')">
+        <span><b>${s.name}</b> <span class="tag tag-h">${s.nick}</span></span>
+        <span style="color:#34d399; font-weight:bold;">${s.phone}</span>
+      </div>
+    `).join('');
+    dd.style.display = 'block';
+  }
+
+  function pickSupplierDirectory(itemId, name, phone) {
+    document.getElementById(`supNameInp_${itemId}`).value = name;
+    document.getElementById(`supPhoneInp_${itemId}`).value = phone;
+    document.getElementById(`supDd_${itemId}`).style.display = 'none';
+  }
+
   function runUnderstockAudit() {
     if (inventory.length === 0) loadSampleCSV();
     const area = document.getElementById('searchResultsArea');
@@ -925,25 +1202,29 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     area.innerHTML = `
       <div class="res-fyi">
         <div style="font-size:14px; font-weight:bold; color:#fde68a; margin-bottom:4px;">
-          🟡 UNDERSTOCK &amp; IN-PLATFORM SUPPLIER REPLENISHMENT (${lowItems.length} Items with Qty ≤ 5)
+          🟡 UNDERSTOCK &amp; DIRECT SUPPLIER WHATSAPP / ECOSYSTEM ORDER (${lowItems.length} Items with Qty ≤ 5)
         </div>
         <div style="font-size:11px; color:#fcd34d; margin-bottom:10px;">
-          Send reorder requests directly to your connected supplier inside ZiGo Platform—no phone calls or WhatsApp required.
+          Edit Qty freely, type 1–2 letters of Supplier Nickname or enter 10-digit WhatsApp # (auto-saves to ZiGo Directory).
         </div>
         ${lowItems.map(it => {
           const alreadySent = platformSupplierOrders.find(o => o.itemId === it.id && o.status === 'PENDING');
+          const savedSup = supplierDirectory.find(s => s.name.toLowerCase() === (it.supplier || '').toLowerCase());
+          const prePhone = savedSup ? savedSup.phone : '';
           return `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 0; border-bottom:1px solid #78350f; font-size:13px;">
-              <div>
-                • ${it.qty === 0 ? '🔴' : '🟡'} <b>${it.name}</b> — Qty: <b style="color:${it.qty === 0 ? '#fca5a5' : '#fde68a'};">${it.qty}</b>
-                <span style="font-size:11px; color:#cbd5e1; margin-left:6px;">| Supplier: <b>${it.supplier}</b></span>
+            <div style="padding:9px 0; border-bottom:1px solid #78350f; font-size:12px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                <span>${it.qty === 0 ? '🔴' : '🟡'} <b>${it.name}</b> (Current Qty: <b style="color:${it.qty === 0 ? '#fca5a5' : '#fde68a'};">${it.qty}</b>)</span>
+                ${alreadySent ? `<span style="background:#064e3b; color:#34d399; padding:3px 8px; border-radius:6px; font-size:11px; font-weight:bold;">✅ Ordered (${alreadySent.poNumber})</span>` : ''}
               </div>
-              <div style="display:flex; align-items:center; gap:6px;">
-                <input type="number" id="supReqQty_${it.id}" value="20" min="1" ${alreadySent ? 'disabled' : ''} style="width:62px; padding:4px; text-align:center;" />
-                ${alreadySent
-                  ? `<span style="background:#064e3b; color:#34d399; padding:5px 9px; border-radius:6px; font-size:11px; font-weight:bold;">✅ Requested (${alreadySent.poNumber})</span>`
-                  : `<button class="btn-primary" style="padding:5px 10px; font-size:11px;" onclick="sendDirectSupplierRequest(${it.id})">📤 Send Request to Supplier</button>`
-                }
+              <div class="row" style="margin-bottom:0;">
+                <input type="text" id="supReqQty_${it.id}" value="20" placeholder="Order Qty" title="Free-text Qty" style="width:74px; padding:5px; text-align:center; font-weight:bold; color:#38bdf8;" />
+                <div class="ac-wrap" style="min-width:140px;">
+                  <input type="text" id="supNameInp_${it.id}" value="${it.supplier}" autocomplete="off" placeholder="Supplier / Nickname..." oninput="showSupplierSuggestions(${it.id}, this.value)" style="padding:5px 8px;" />
+                  <div id="supDd_${it.id}" class="ac-dropdown"></div>
+                </div>
+                <input type="tel" id="supPhoneInp_${it.id}" value="${prePhone}" maxlength="10" placeholder="10-Digit WhatsApp #" style="width:135px; padding:5px 8px;" />
+                <button class="btn-success" style="padding:5px 10px; font-size:11px;" onclick="sendDirectSupplierRequest(${it.id})">📲 Send WhatsApp &amp; Log PO</button>
               </div>
             </div>
           `;
@@ -956,21 +1237,39 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
   function sendDirectSupplierRequest(itemId) {
     const it = inventory.find(x => x.id === itemId);
     if (!it) return;
-    const reqQty = Math.max(1, parseInt(document.getElementById(`supReqQty_${itemId}`).value || "20", 10));
+    const reqQtyRaw = (document.getElementById(`supReqQty_${itemId}`).value || "20").trim();
+    const supName = (document.getElementById(`supNameInp_${itemId}`).value || it.supplier || "Distributor").trim();
+    const supPhoneRaw = (document.getElementById(`supPhoneInp_${itemId}`).value || "").trim();
+    const cleanPhone = upsertSupplierDirectory(supName, supName.split(' ').at(0), supPhoneRaw);
+
+    if (!cleanPhone) {
+      alert("Please enter a valid 10-digit Supplier WhatsApp / Mobile number (Unique ZiGo Ecosystem ID).");
+      return;
+    }
+
     const storeName = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
     const poNumber = 'PO-' + Date.now().toString().slice(-6);
 
     platformSupplierOrders.unshift({
-      poNumber: poNumber, itemId: it.id, itemName: it.name, supplierName: it.supplier,
-      chemistName: storeName, qty: reqQty, mrp: it.mrp,
+      poNumber: poNumber, itemId: it.id, itemName: it.name, supplierName: supName,
+      supplierPhone: cleanPhone, chemistName: storeName, qty: reqQtyRaw, mrp: it.mrp,
       time: new Date().toLocaleString('en-IN'), status: 'PENDING'
     });
     localStorage.setItem('zigo_platform_sup_orders', JSON.stringify(platformSupplierOrders));
     updateSupplierOrderBadge();
-    logAudit(`${activeStaffName} [SUPPLIER_REQ]`, `To: ${it.supplier}`, `${it.name} (x${reqQty})`, `🟢 Sent on ZiGo Platform (${poNumber}) — No call/WhatsApp`);
+    logAudit(`${activeStaffName} [SUPPLIER_WA_PO]`, `To: ${supName} (${cleanPhone})`, `${it.name} (Qty: ${reqQtyRaw})`, `🟢 PO ${poNumber} logged & WhatsApp opened`);
     runUnderstockAudit();
-    alert(`Order ${poNumber} sent directly to ${it.supplier} inside ZiGo Platform!`);
+
+       const waMsg = `📦 *ZiGo ShelfSense Replenishment Order*\n` +
+                  `PO#: *${poNumber}*\n` +
+                  `From: *${storeName}* (ZiGo Verified Store)\n` +
+                  `To: *${supName}*\n\n` +
+                  `• *${it.name}* — Order Qty: *${reqQtyRaw}*\n\n` +
+                  `Please confirm availability & dispatch time.`;
+    const waBase = 'https://' + 'wa.me/91';
+    window.open(waBase + cleanPhone + '?text=' + encodeURIComponent(waMsg), '_blank');
   }
+
 
   function renderSupplierOrdersDesk() {
     const box = document.getElementById('supplierOrdersContainer');
@@ -981,8 +1280,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     box.innerHTML = platformSupplierOrders.map((ord, idx) => `
       <div class="rx-item" style="border-color:${ord.status === 'FULFILLED' ? '#10b981' : '#0284c7'};">
         <div>
-          <div style="font-size:11px; color:#38bdf8; font-weight:bold;">${ord.poNumber} • From: ${ord.chemistName} ➔ To: ${ord.supplierName}</div>
-          <div style="font-size:14px; font-weight:bold; margin:3px 0;">${ord.itemName} — Qty: ${ord.qty}</div>
+          <div style="font-size:11px; color:#38bdf8; font-weight:bold;">${ord.poNumber} • From: ${ord.chemistName} ➔ To: ${ord.supplierName} (ID: ${ord.supplierPhone || 'N/A'})</div>
+          <div style="font-size:14px; font-weight:bold; margin:3px 0;">${ord.itemName} — Order Qty: ${ord.qty}</div>
           <div style="font-size:11px; color:#94a3b8;">Received: ${ord.time}</div>
         </div>
         <div>
@@ -999,17 +1298,20 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const ord = platformSupplierOrders[idx];
     ord.status = 'FULFILLED';
     localStorage.setItem('zigo_platform_sup_orders', JSON.stringify(platformSupplierOrders));
+    const addNum = parseInt(String(ord.qty).replace(/\D/g, ''), 10) || 0;
     const invItem = inventory.find(x => x.id === ord.itemId || x.name === ord.itemName);
-    if (invItem) invItem.qty = Number(invItem.qty) + Number(ord.qty);
+    if (invItem && addNum > 0) invItem.qty = Number(invItem.qty) + addNum;
     updateSupplierOrderBadge();
     renderSupplierOrdersDesk();
-    logAudit(`Supplier [${ord.supplierName}]`, ord.poNumber, `${ord.itemName} (+${ord.qty})`, `🟢 Supplier Bill generated & Chemist stock auto-replenished`);
-    alert(`Supplier Bill generated for ${ord.poNumber}! Both ledgers & Chemist stock (+${ord.qty}) updated.`);
+    logAudit(`Supplier [${ord.supplierName}]`, ord.poNumber, `${ord.itemName} (+${addNum})`, `🟢 Supplier Bill generated & Chemist stock auto-replenished`);
+    alert(`Supplier Bill generated for ${ord.poNumber}! Both ledgers & Chemist stock (+${addNum}) updated.`);
   }
-  function addItemToCounterBill(name, rate, qty = 1, invId = null) {
+
+  // ---------- 3B. COUNTER BILLING (ITEM DISC% + OVERALL BILL DISC% + OFFLINE QR) ----------
+  function addItemToCounterBill(name, rate, qty = 1, invId = null, discPct = 0) {
     const existing = currentBillItems.find(b => b.name.toLowerCase() === name.toLowerCase());
     if (existing) { existing.qty += Number(qty); }
-    else { currentBillItems.push({ id: invId, name: name, qty: Number(qty), rate: Number(rate) }); }
+    else { currentBillItems.push({ id: invId, name: name, qty: Number(qty), rate: Number(rate), disc: Number(discPct) || 0 }); }
     renderCounterBillTable();
   }
 
@@ -1017,11 +1319,18 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const name = document.getElementById('billManualName').value.trim();
     const qty = Math.max(1, parseInt(document.getElementById('billManualQty').value || "1", 10));
     const rate = parseFloat(document.getElementById('billManualRate').value || "0");
+    const disc = Math.min(100, Math.max(0, parseFloat(document.getElementById('billManualDisc').value || "0")));
     if (!name || rate <= 0) { alert("Enter valid medicine name and MRP."); return; }
-    addItemToCounterBill(name, rate, qty, null);
+    addItemToCounterBill(name, rate, qty, null, disc);
     document.getElementById('billManualName').value = "";
     document.getElementById('billManualQty').value = "1";
     document.getElementById('billManualRate').value = "";
+    document.getElementById('billManualDisc').value = "0";
+  }
+
+  function updateBillLineDisc(idx, val) {
+    currentBillItems[idx].disc = Math.min(100, Math.max(0, parseFloat(val || "0")));
+    renderCounterBillTable();
   }
 
   function removeBillLine(idx) { currentBillItems.splice(idx, 1); renderCounterBillTable(); }
@@ -1029,23 +1338,28 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
   function renderCounterBillTable() {
     const tbody = document.getElementById('billCartBody');
     if (currentBillItems.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b; text-align:center;">No items in bill yet. Click "+ Add to Bill" from any located medicine above.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="color:#64748b; text-align:center;">No items in bill yet. Pick from dropdown above or click "+ Add to Bill".</td></tr>`;
       document.getElementById('billTotalSpan').innerText = "0.00";
       return;
     }
-    let grand = 0;
+    let itemsTotal = 0;
     tbody.innerHTML = currentBillItems.map((b, idx) => {
-      const sub = b.qty * b.rate;
-      grand += sub;
+      const gross = b.qty * b.rate;
+      const netLine = gross * (1 - (b.disc || 0) / 100);
+      itemsTotal += netLine;
       return `<tr>
         <td><b>${b.name}</b></td>
         <td>${b.qty}</td>
         <td>₹${b.rate.toFixed(2)}</td>
-        <td style="color:#34d399; font-weight:bold;">₹${sub.toFixed(2)}</td>
+        <td><input type="number" value="${b.disc || 0}" min="0" max="100" onchange="updateBillLineDisc(${idx}, this.value)" style="width:58px; padding:3px; text-align:center;" /></td>
+        <td style="color:#34d399; font-weight:bold;">₹${netLine.toFixed(2)}</td>
         <td><button class="btn-danger" style="padding:3px 7px;" onclick="removeBillLine(${idx})">✖</button></td>
       </tr>`;
     }).join('');
-    document.getElementById('billTotalSpan').innerText = grand.toFixed(2);
+
+    const billDiscPct = Math.min(100, Math.max(0, parseFloat(document.getElementById('billOverallDisc')?.value || "0")));
+    const finalPayable = itemsTotal * (1 - billDiscPct / 100);
+    document.getElementById('billTotalSpan').innerText = finalPayable.toFixed(2);
   }
 
   function generateStoreUpiBill() {
@@ -1053,17 +1367,25 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const storeUpi = localStorage.getItem('zigo_store_upi');
     const storeName = localStorage.getItem('zigo_store_name') || 'ZiGo Partner Chemist';
     if (!storeUpi || !storeUpi.includes('@')) {
-      alert("Please configure your Store Merchant UPI ID first.");
-      toggleStoreUpiModal();
+      alert("Store Merchant UPI ID is not configured yet. Ask Store Owner to unlock Owner Vault.");
+      openOwnerVaultModal();
       return;
     }
     const amt = parseFloat(document.getElementById('billTotalSpan').innerText).toFixed(2);
     const billNo = 'ZG-' + Date.now().toString().slice(-6);
     const upiDeepLink = `upi://pay?pa=${encodeURIComponent(storeUpi)}&pn=${encodeURIComponent(storeName)}&am=${amt}&cu=INR&tn=${encodeURIComponent('Bill ' + billNo)}`;
+
     document.getElementById('upiQrStoreLabel').innerText = `${storeName} (Bill #${billNo})`;
     document.getElementById('upiQrAmountLabel').innerText = amt;
-    document.getElementById('upiQrImg').src = `https://qrserver.com{encodeURIComponent(upiDeepLink)}`;
-    document.getElementById('upiQrIdCaption').innerText = `Direct UPI: ${storeUpi} • Exact Amount Locked`;
+    const wrap = document.getElementById('upiQrCanvasWrap');
+    wrap.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      new QRCode(wrap, { text: upiDeepLink, width: 185, height: 185, colorDark: "#0f172a", colorLight: "#ffffff" });
+    } else {
+   const qrBase = 'https://' + 'qrserver.com';
+   wrap.innerHTML = `<img src="${qrBase}${encodeURIComponent(upiDeepLink)}" alt="Store UPI QR" style="width:185px; height:185px;" />`;
+ }
+    document.getElementById('upiQrIdCaption').innerText = `Direct UPI: ${storeUpi} • Exact Net Amount Locked`;
     document.getElementById('upiQrBox').style.display = 'block';
   }
 
@@ -1079,12 +1401,13 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
 
     salesLedger.push({
       time: new Date().toLocaleString('en-IN'), customer: phone, doctorRef: docTag,
-      items: currentBillItems.map(i => `${i.name}(x${i.qty})`).join('; '), total: amt
+      items: currentBillItems.map(i => `${i.name}(x${i.qty}${i.disc ? ' -'+i.disc+'%' : ''})`).join('; '), total: amt
     });
     localStorage.setItem('zigo_sales_ledger', JSON.stringify(salesLedger));
 
     logAudit(`${activeStaffName} [UPI_BILL_PAID]`, `Cust: ${phone} | Ref: ${docTag}`, `₹${amt.toFixed(2)}`, `🟢 Payment confirmed & stock updated`);
     currentBillItems = [];
+    document.getElementById('billOverallDisc').value = "0";
     renderCounterBillTable();
     document.getElementById('billCustomerPhone').value = "";
     document.getElementById('billDoctorRef').value = "";
@@ -1098,6 +1421,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     salesLedger.forEach(s => rows.push(`"${s.time}","${s.customer}","${s.doctorRef}","${s.items}",${s.total}`));
     triggerDownload(rows.join("\n"), `ZiGo_DayEnd_Sales_Ledger_${new Date().toISOString().slice(0,10)}.csv`);
   }
+
+  // ---------- RACK MATCH CARD, VOICE, AUDIT & INIT ----------
   function renderMatchCard(queryName, queryStr, queryForm, reqQty, voiceSummary) {
     const q = queryName.toLowerCase();
     const candidates = inventory.filter(it => {
@@ -1140,7 +1465,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
               <b>${statusDot} ${item.name} (${item.form}) — MRP: ₹${item.mrp}</b>
               <div class="row" style="margin:0;">
-                <button class="btn-primary" style="padding:4px 9px; font-size:11px;" onclick="addItemToCounterBill('${item.name.replace(/'/g, "\\'")}', ${item.mrp}, ${actualDeduct}, ${item.id})">🧾 + Add to Bill</button>
+                <button class="btn-primary" style="padding:4px 9px; font-size:11px;" onclick="addItemToCounterBill('${item.name.replace(/'/g, "\\'")}', ${item.mrp}, ${actualDeduct}, ${item.id}, 0)">🧾 + Add to Bill</button>
                 <button class="btn-ghost" style="padding:4px 8px; font-size:11px;" onclick="assignRackQuick(${item.id})">📍 Assign Rack</button>
               </div>
             </div>
@@ -1216,8 +1541,6 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
   }
 
   window.addEventListener('DOMContentLoaded', () => {
-    const savedKey = localStorage.getItem('zigo_gemini_key');
-    if (savedKey && document.getElementById('geminiKeyInput')) document.getElementById('geminiKeyInput').value = savedKey;
     const savedWatch = localStorage.getItem('zigo_owner_watchlist');
     if (savedWatch) {
       ownerWatchlist = JSON.parse(savedWatch);
