@@ -666,7 +666,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
           contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: cleanBase64 } }] }]
         });
 
-        const apiEndpoint = "https://googleapis.com" + encodeURIComponent(apiKey);
+        const apiEndpoint = "https://googleapis.com" + encodeURIComponent(apiKey.trim());
+
         const resp = await fetch(apiEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
