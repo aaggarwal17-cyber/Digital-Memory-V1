@@ -221,12 +221,24 @@
             </div>
           </div>
 
-          <div style="margin: 8px 0;">
-            <label style="font-size:12px; color:#fbbf24; cursor:pointer;">
-              <input type="checkbox" id="stampChecked" onchange="validateGate()" />
-              <b>4-Eyes Check:</b> Staff physically verified Doctor Stamp, Reg# &amp; Date on slip.
-            </label>
+                    <div style="font-size:11px; color:#94a3b8; margin:6px 0;">
+            💡 <b>Normal Rx:</b> Click <b>✅ Verified</b> on each medicine to locate instantly. &nbsp;|&nbsp;
+            <span style="color:#fbbf24;"><b>Watchlist / H1 Rx:</b> Rx Date &amp; Doctor Reg# mandatory + Slip auto-saves to device!</span>
           </div>
+
+          <div class="row" style="background:#0f172a; padding:6px; border-radius:6px;">
+            <div class="ac-wrap">
+              <input type="text" id="newRxMedName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) or medicine name..." oninput="showRxMedSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); addMedicineToRxList();}" />
+              <div id="rxMedDropdown" class="ac-dropdown"></div>
+            </div>
+            <button class="btn-primary" onclick="hideAllDropdowns(); addMedicineToRxList()">+ Add Item</button>
+          </div>
+
+          <div id="bannedAlertBox" class="alert-watch" style="display:none;"></div>
+          <div id="rxItemsList"></div>
+        </div>
+      </div>
+
 
                    <div class="row" style="background:#0f172a; padding:6px; border-radius:6px;">
             <div class="ac-wrap">
@@ -240,9 +252,7 @@
           <div id="bannedAlertBox" class="alert-watch" style="display:none;"></div>
           <div id="rxItemsList"></div>
 
-          <button id="confirmLocateBtn" class="btn-success" style="width:100%; margin-top:8px;" disabled onclick="executeConfirmedSearch()">
-            🔒 Complete 4-Eyes Check to Locate Racks
-          </button>
+          
         </div>
       </div>
 
