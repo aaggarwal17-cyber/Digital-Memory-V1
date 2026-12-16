@@ -68,7 +68,7 @@
     </div>
   </div>
 
-  <!-- OWNER-LOCKED VAULT (MERCHANT UPI, GEMINI API KEY, PINS & SUPPLIER DIRECTORY) -->
+  <!-- OWNER-LOCKED VAULT -->
   <div id="ownerVaultModal" class="card" style="display:none; border-color:#f59e0b;">
     <h2>
       <span>🔐 Owner Vault — Merchant UPI, API Key, Security PINs &amp; Supplier Directory</span>
@@ -77,7 +77,7 @@
 
     <div id="ownerLockGate" class="vault-section">
       <div style="font-size:12px; color:#fde68a; margin-bottom:6px;">
-        🛡️ <b>Owner Access Only:</b> Enter Owner PIN (Default: <code>9999</code>) or use Biometric Touch to edit Merchant UPI, API Key &amp; Suppliers.
+        🛡️ <b>Owner Access Only:</b> Enter Owner PIN (Default: <code>9999</code>) or use Biometric Touch.
       </div>
       <div class="row" style="margin-bottom:0;">
         <input type="password" id="ownerPinInput" maxlength="4" placeholder="Enter 4-Digit Owner PIN (9999)" style="max-width:210px;" onkeyup="if(event.key==='Enter') unlockOwnerVaultPin()" />
@@ -88,7 +88,7 @@
 
     <div id="ownerVaultBody" style="display:none;">
       <div class="vault-section">
-        <div style="font-size:12px; font-weight:bold; color:#38bdf8; margin-bottom:6px;">1. Store Merchant UPI &amp; AI Scanner Key (Protected from Counter Staff)</div>
+        <div style="font-size:12px; font-weight:bold; color:#38bdf8; margin-bottom:6px;">1. Store Merchant UPI &amp; AI Scanner Key</div>
         <div class="row">
           <input type="text" id="cfgStoreName" placeholder="Chemist / Store Name (e.g. Sharma Medicos)" style="flex:1; min-width:170px;" />
           <input type="text" id="cfgStoreUpi" placeholder="Store Merchant UPI ID (e.g. sharmamedicos@okicici)" style="flex:1; min-width:190px;" />
@@ -104,7 +104,7 @@
       <div class="vault-section" style="margin-bottom:0;">
         <div style="font-size:12px; font-weight:bold; color:#34d399; margin-bottom:6px;">2. ZiGo Supplier Directory (10-Digit Mobile # = Unique Ecosystem ID)</div>
         <div class="row">
-          <input type="text" id="dirSupName" placeholder="Distributor / Agency Name (e.g. MedPlus Dist)" style="flex:1.5; min-width:160px;" />
+          <input type="text" id="dirSupName" placeholder="Distributor / Agency Name" style="flex:1.5; min-width:160px;" />
           <input type="text" id="dirSupNick" placeholder="Short Nickname (e.g. MP / Sharma)" style="flex:1; min-width:130px;" />
           <input type="tel" id="dirSupPhone" maxlength="10" placeholder="10-Digit WhatsApp #" style="flex:1; min-width:140px;" />
           <button class="btn-primary" onclick="addSupplierToDirectory()">+ Save Supplier</button>
@@ -163,10 +163,10 @@
     </div>
 
     <div class="grid">
-      <!-- SECTION 2: BIOMETRIC / STAFF PIN + PRESCRIPTION SCAN & 4-EYES GUIDE -->
+      <!-- SECTION 2: BIOMETRIC / STAFF PIN + PRESCRIPTION SCAN & VERIFY -->
       <div class="card">
         <h2>
-          <span>2. Prescription Scan &amp; 4-Eyes Guide</span>
+          <span>2. Prescription Scan &amp; Fast Verification</span>
           <button class="btn-ghost" style="padding:4px 9px; font-size:11px;" onclick="resetForNextCustomer()">🔄 Next Customer</button>
         </h2>
 
@@ -198,7 +198,7 @@
         <div id="liveCamBox" style="display:none; background:#0f172a; padding:10px; border-radius:8px; border:1px solid #38bdf8; margin-bottom:10px; text-align:center;">
           <video id="webcamVideo" autoplay playsinline style="width:100%; max-height:220px; border-radius:6px; background:black;"></video>
           <div class="row" style="justify-content:center; margin-top:8px; margin-bottom:0;">
-            <button class="btn-success" onclick="captureWebcamPhoto()">📸 Capture Prescription (Bill &amp; Forget)</button>
+            <button class="btn-success" onclick="captureWebcamPhoto()">📸 Capture Prescription</button>
             <button class="btn-danger" onclick="closeLiveCamera()">✖ Close</button>
           </div>
         </div>
@@ -207,21 +207,21 @@
           <div id="rxPreviewNote" style="font-size:12px; color:#38bdf8; margin-bottom:8px;"></div>
           <div id="rxImagePreviewBox" style="display:none; text-align:center; margin-bottom:10px; background:#0f172a; padding:8px; border-radius:8px; border:1px dashed #38bdf8;">
             <img id="rxPreviewImg" style="max-width:100%; max-height:220px; border-radius:6px;" />
-            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">🔒 Temporary View Only — Auto-wiped on "Next Customer"</div>
+            <div style="font-size:11px; color:#94a3b8; margin-top:4px;">🔒 Normal Rx auto-wiped on Next Customer • Watchlist/H1 Slips auto-save on Verify</div>
           </div>
 
           <div class="row">
             <div style="flex:1;">
-              <label style="font-size:11px; color:#94a3b8;">Rx Date (Mandatory)</label>
-              <input type="date" id="rxDate" onchange="validateGate()" />
+              <label style="font-size:11px; color:#94a3b8;">Rx Date</label>
+              <input type="date" id="rxDate" />
             </div>
             <div style="flex:1;">
-              <label style="font-size:11px; color:#94a3b8;">Doctor Reg# / Stamp ID (Mandatory)</label>
-              <input type="text" id="drRegNo" placeholder="e.g. PMC-48291" oninput="validateGate()" />
+              <label style="font-size:11px; color:#94a3b8;">Doctor Reg# / Stamp ID (Mandatory for Watchlist)</label>
+              <input type="text" id="drRegNo" placeholder="e.g. PMC-48291" />
             </div>
           </div>
 
-                    <div style="font-size:11px; color:#94a3b8; margin:6px 0;">
+          <div style="font-size:11px; color:#94a3b8; margin:6px 0;">
             💡 <b>Normal Rx:</b> Click <b>✅ Verified</b> on each medicine to locate instantly. &nbsp;|&nbsp;
             <span style="color:#fbbf24;"><b>Watchlist / H1 Rx:</b> Rx Date &amp; Doctor Reg# mandatory + Slip auto-saves to device!</span>
           </div>
@@ -236,23 +236,6 @@
 
           <div id="bannedAlertBox" class="alert-watch" style="display:none;"></div>
           <div id="rxItemsList"></div>
-        </div>
-      </div>
-
-
-                   <div class="row" style="background:#0f172a; padding:6px; border-radius:6px;">
-            <div class="ac-wrap">
-              <input type="text" id="newRxMedName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) or medicine name..." oninput="showRxMedSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); addMedicineToRxList();}" />
-              <div id="rxMedDropdown" class="ac-dropdown"></div>
-            </div>
-            <button class="btn-primary" onclick="hideAllDropdowns(); addMedicineToRxList()">+ Add Item</button>
-          </div>
-
-
-          <div id="bannedAlertBox" class="alert-watch" style="display:none;"></div>
-          <div id="rxItemsList"></div>
-
-          
         </div>
       </div>
 
@@ -293,7 +276,7 @@
       </div>
     </div>
 
-    <!-- SECTION 3B: PAPERLESS COUNTER BILLING, 2-LEVEL DISCOUNTS & OFFLINE UPI QR -->
+    <!-- SECTION 3B: PAPERLESS COUNTER BILLING, 2-LEVEL DISCOUNTS & STORE UPI QR -->
     <div class="card" style="border-color:#0284c7;">
       <h2>
         <span>🧾 3B. Paperless Counter Billing, Smart Discounts &amp; Store Dynamic UPI QR</span>
@@ -414,7 +397,7 @@ Sumo Tablet,Nimesulide + Paracetamol,Check FDC Alert
 Zolfresh 10mg,Zolpidem,Verify Prescription & H1 Entry
 Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
 
-  // ---------- PORTAL MODE & OWNER VAULT (PIN / BIOMETRIC PROTECTED) ----------
+  // ---------- PORTAL MODE & OWNER VAULT ----------
   function switchPortalMode(mode) {
     const cView = document.getElementById('chemistPortalView');
     const sView = document.getElementById('supplierPortalView');
@@ -520,7 +503,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     alert('Owner Vault Settings Saved & Locked!');
   }
 
-  // ---------- SUPPLIER DIRECTORY (PHONE # = ECOSYSTEM UNIQUE ID) ----------
+  // ---------- SUPPLIER DIRECTORY ----------
   function upsertSupplierDirectory(name, nick, phone) {
     const cleanPhone = (phone || '').replace(/\D/g, '').slice(-10);
     if (cleanPhone.length !== 10) return null;
@@ -573,7 +556,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     `).join('');
   }
 
-   // ---------- 1-LETTER AUTO-DROPDOWNS (SEARCH, BILLING & RX ADD) ----------
+  // ---------- 1-LETTER AUTO-DROPDOWNS (SEARCH, BILLING & RX ADD) ----------
   function hideAllDropdowns() {
     const d1 = document.getElementById('directSearchDropdown');
     const d2 = document.getElementById('billManualDropdown');
@@ -582,7 +565,6 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (d2) d2.style.display = 'none';
     if (d3) d3.style.display = 'none';
   }
-
 
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.ac-wrap')) hideAllDropdowns();
@@ -643,6 +625,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     hideAllDropdowns();
     document.getElementById('billManualQty').focus();
   }
+
   function showRxMedSuggestions(val) {
     if (inventory.length === 0) loadSampleCSV();
     const dd = document.getElementById('rxMedDropdown');
@@ -664,7 +647,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     `).join('');
     dd.style.display = 'block';
   }
-   function pickRxMedSuggestion(name) {
+
+  function pickRxMedSuggestion(name) {
     document.getElementById('newRxMedName').value = name;
     hideAllDropdowns();
     addMedicineToRxList();
@@ -811,7 +795,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     return 'TAB';
   }
 
-  // ---------- STAFF SCAN UNLOCK & FIXED GEMINI RX OCR ----------
+  // ---------- STAFF SCAN UNLOCK & GEMINI 3.5 FLASH-LITE OCR ----------
   function unlockWithPin() {
     const pin = document.getElementById('staffPinInput').value.trim();
     const validStaffPin = localStorage.getItem('zigo_staff_pin') || '1234';
@@ -901,13 +885,11 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (inventory.length === 0) loadSampleCSV();
     document.getElementById('rxVerificationPanel').style.display = 'block';
     document.getElementById('rxImagePreviewBox').style.display = 'none';
-    document.getElementById('rxPreviewNote').innerText = "📋 Manual Prescription Verification Mode";
+    document.getElementById('rxPreviewNote').innerText = "📋 Manual Prescription Mode — Pick/add medicines & click Verified";
     document.getElementById('rxDate').value = new Date().toISOString().slice(0, 10);
     document.getElementById('drRegNo').value = "";
-    document.getElementById('stampChecked').checked = false;
     scannedItems = [];
     renderRxItems();
-    validateGate();
   }
 
   function compressImageToJpeg(dataUrl, maxDim = 900) {
@@ -938,10 +920,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
       document.getElementById('rxPreviewImg').src = dataUrl;
       document.getElementById('rxDate').value = new Date().toISOString().slice(0, 10);
       document.getElementById('drRegNo').value = "";
-      document.getElementById('stampChecked').checked = false;
       scannedItems = [];
       renderRxItems();
-      validateGate();
 
       const apiKey = (localStorage.getItem('zigo_gemini_key') || "").replace(/\s+/g, '');
       if (!apiKey) {
@@ -980,103 +960,141 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
             name: m.name || "Unknown",
             form: (m.form || detectForm(m.name || "")).toUpperCase(),
             qty: Math.max(1, parseInt(m.qty || "1", 10)),
-            confirmed: false,
+            status: 'PENDING',
             watchHit: checkOwnerWatchlist(m.name, dbMatch ? dbMatch.saltDisplay : "")
           };
         });
-        document.getElementById('rxPreviewNote').innerText = `✅ AI Extracted ${scannedItems.length} medicines — Verify & tick below:`;
+        document.getElementById('rxPreviewNote').innerText = `✅ AI Extracted ${scannedItems.length} medicines — Click "✅ Verified" to locate or "❌ Not Verified" to reject:`;
         renderRxItems();
-        validateGate();
       } catch (err) {
         document.getElementById('rxPreviewNote').innerText = `⚠️ AI Error: ${err.message} — Add items manually below.`;
       }
     };
     reader.readAsDataURL(file);
   }
+  // ---------- RX VERIFIED / NOT VERIFIED & H1 SLIP AUTO-SAVE ----------
   function addMedicineToRxList() {
     const inp = document.getElementById('newRxMedName');
     const val = inp.value.trim();
     if (!val) return;
     const dbMatch = inventory.find(it => it.name.toLowerCase().includes(val.toLowerCase()) || val.toLowerCase().includes(it.name.toLowerCase()));
     const watchHit = checkOwnerWatchlist(val, dbMatch ? dbMatch.saltDisplay : "");
-    scannedItems.push({ name: val, form: detectForm(val), qty: 1, confirmed: true, watchHit: watchHit });
+    scannedItems.push({ name: val, form: detectForm(val), qty: 1, status: 'PENDING', watchHit: watchHit });
     inp.value = "";
     renderRxItems();
-    validateGate();
   }
 
   function renderRxItems() {
     const list = document.getElementById('rxItemsList');
     list.innerHTML = "";
+
+    const flaggedItems = scannedItems.filter(i => i.watchHit);
+    const alertBox = document.getElementById('bannedAlertBox');
+    if (flaggedItems.length > 0) {
+      alertBox.style.display = 'block';
+      alertBox.innerHTML = `⚠️ OWNER WATCHLIST / H1 SENSED: (${flaggedItems.map(b=>b.name).join(', ')}) — Enter <b>Rx Date &amp; Doctor Reg#</b> above before clicking <b>✅ Verified</b> (Slip will auto-save for audit).`;
+    } else {
+      alertBox.style.display = 'none';
+    }
+
     scannedItems.forEach((item, idx) => {
+      const q = (item.name || '').toLowerCase();
+      const invMatch = inventory.find(it => it.name.toLowerCase().includes(q) || q.includes(it.name.toLowerCase().split(' ').at(0)));
+      const stockTag = invMatch
+        ? `<span class="tag" style="background:#065f46; color:#6ee7b7;">✓ ${invMatch.rack} (Qty:${invMatch.qty})</span>`
+        : `<span class="tag" style="background:#78350f; color:#fde68a;">⚠️ Not in CSV — Edit/Pick above</span>`;
+
+      const statusBadge = item.status === 'VERIFIED'
+        ? `<span class="tag" style="background:#16a34a; color:#fff;">✅ VERIFIED</span>`
+        : (item.status === 'REJECTED' ? `<span class="tag" style="background:#dc2626; color:#fff;">❌ NOT VERIFIED</span>` : '');
+
       const div = document.createElement('div');
       div.className = "rx-item" + (item.watchHit ? " flagged" : "");
+      div.style.opacity = item.status === 'REJECTED' ? '0.65' : '1';
       div.innerHTML = `
         <div>
-          <input type="checkbox" ${item.confirmed ? "checked" : ""} onchange="toggleItemConfirm(${idx}, this.checked)" />
-          <b>${item.name}</b>
-          ${item.watchHit ? `<span class="tag tag-x">⚠️ OWNER ALERT (${item.watchHit})</span>` : ''}
+          <b>${item.name}</b> ${stockTag} ${statusBadge}
+          ${item.watchHit ? `<span class="tag tag-x">⚠️ WATCHLIST (${item.watchHit})</span>` : ''}
         </div>
         <div class="row" style="margin:0;">
-          <input type="number" value="${item.qty || 1}" min="1" max="500" title="Qty" style="width:58px; padding:4px; text-align:center;" onchange="setItemQty(${idx}, this.value)" />
+          <input type="number" value="${item.qty || 1}" min="1" max="500" title="Qty" style="width:55px; padding:4px; text-align:center;" onchange="setItemQty(${idx}, this.value)" />
           <div class="pill-group">
             ${['TAB','CAP','SYP','INJ'].map(f => `<button class="pill ${item.form===f ? 'active' : ''}" onclick="setItemForm(${idx}, '${f}')">${f}</button>`).join('')}
           </div>
-          <button class="btn-danger" style="padding:3px 7px;" onclick="removeRxItem(${idx})">✖</button>
+          <button class="btn-success" style="padding:5px 9px; font-size:11px;" onclick="verifyRxItem(${idx}, true)">✅ Verified</button>
+          <button class="btn-danger" style="padding:5px 9px; font-size:11px;" onclick="verifyRxItem(${idx}, false)">❌ Not Verified</button>
         </div>
       `;
       list.appendChild(div);
     });
   }
 
-  function toggleItemConfirm(idx, val) { scannedItems.at(idx).confirmed = val; validateGate(); }
   function setItemForm(idx, form) { scannedItems.at(idx).form = form; renderRxItems(); }
   function setItemQty(idx, val) { scannedItems.at(idx).qty = Math.max(1, parseInt(val || "1", 10)); }
-  function removeRxItem(idx) { scannedItems.splice(idx, 1); renderRxItems(); validateGate(); }
 
-  function validateGate() {
-    const dateVal = document.getElementById('rxDate').value;
-    const regVal  = document.getElementById('drRegNo').value.trim();
-    const stampOk = document.getElementById('stampChecked').checked;
-    const flaggedItems = scannedItems.filter(i => i.watchHit);
-    const allConfirmed = scannedItems.length > 0 && scannedItems.every(i => i.confirmed);
-
-    const alertBox = document.getElementById('bannedAlertBox');
-    if (flaggedItems.length > 0) {
-      alertBox.style.display = 'block';
-      alertBox.innerHTML = `⚠️ OWNER WATCHLIST SENSED: (${flaggedItems.map(b=>b.name).join(', ')}) matches your uploaded Watchlist CSV. ZiGo only informs — Counter staff must review & act!`;
-      speakText("Attention. Item matches owner watchlist. Please review and act.");
-    } else {
-      alertBox.style.display = 'none';
-    }
-
-    const btn = document.getElementById('confirmLocateBtn');
-    if (dateVal && regVal.length >= 4 && stampOk && allConfirmed) {
-      btn.disabled = false;
-      btn.innerText = `✅ Confirm & Show Rack Locations (${scannedItems.length} Items)`;
-    } else {
-      btn.disabled = true;
-      btn.innerText = `🔒 Complete 4-Eyes Check (Date + Dr Reg# + Add & Tick Items)`;
-    }
+  function saveH1SlipAuditCopy(regVal, dateVal, medName) {
+    const imgEl = document.getElementById('rxPreviewImg');
+    if (!imgEl || !imgEl.src || !imgEl.src.startsWith('data:image')) return false;
+    const safeReg = regVal.replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeMed = medName.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 15);
+    const a = document.createElement('a');
+    a.href = imgEl.src;
+    a.download = `H1_Slip_${safeReg}_${dateVal}_${safeMed}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return true;
   }
 
-  function executeConfirmedSearch() {
-    const regVal  = document.getElementById('drRegNo').value.trim();
+  function verifyRxItem(idx, isVerified) {
+    const item = scannedItems.at(idx);
+    if (!item) return;
     const dateVal = document.getElementById('rxDate').value;
+    const regVal  = document.getElementById('drRegNo').value.trim();
+
+    if (!isVerified) {
+      item.status = 'REJECTED';
+      renderRxItems();
+      logAudit(`${activeStaffName} [RX_NOT_VERIFIED]`, `Date: ${dateVal || 'N/A'}`, `${item.name} (x${item.qty || 1})`, `🔴 Not Verified by Staff — Rack location blocked`);
+      return;
+    }
+
+    if (item.watchHit && (!dateVal || regVal.length < 4)) {
+      logAudit(`${activeStaffName} [WATCHLIST_HOLD]`, `Missing Dr Reg# / Date`, `${item.name} (${item.watchHit})`, `🟡 Watchlist Medicine Blocked: Enter Doctor Reg# & Rx Date first`);
+      speakText("Watchlist medicine. Please enter Doctor registration number and date first.");
+      alert(`⚠️ WATCHLIST / H1 ALERT (${item.watchHit}):\nPlease enter Rx Date and Doctor Reg# / Stamp ID first before verifying.`);
+      document.getElementById('drRegNo').focus();
+      return;
+    }
+
+    item.status = 'VERIFIED';
+    let slipSavedNote = "";
+    if (item.watchHit) {
+      const saved = saveH1SlipAuditCopy(regVal, dateVal, item.name);
+      slipSavedNote = saved ? " | H1 Slip Auto-Saved" : " | Manual H1 Entry";
+    }
+
+    renderRxItems();
+    refreshAllVerifiedLocations(item, regVal, dateVal, slipSavedNote);
+  }
+
+  function refreshAllVerifiedLocations(latestItem, regVal, dateVal, slipSavedNote) {
+    const verifiedList = scannedItems.filter(i => i.status === 'VERIFIED');
     const area = document.getElementById('searchResultsArea');
     area.innerHTML = "";
     let voiceSummary = [];
-    let ledgerOutcomes = [];
     pendingHandoverBatch = [];
 
-    scannedItems.forEach(req => {
+    verifiedList.forEach(req => {
       const res = renderMatchCard(req.name, "", req.form, req.qty || 1, voiceSummary);
       area.innerHTML += res.html;
-      ledgerOutcomes.push(`${req.name} (x${req.qty || 1}): ${res.statusSummary}`);
     });
-    area.innerHTML += renderHandoverConfirmationBar();
+    if (verifiedList.length > 0) area.innerHTML += renderHandoverConfirmationBar();
     if (voiceSummary.length > 0) speakText(voiceSummary.join(". "));
-    logAudit(`${activeStaffName} [RX_SCAN]`, `Dr: ${regVal} | ${dateVal}`, scannedItems.map(i=>`${i.name} (x${i.qty||1})`).join(', '), ledgerOutcomes.join(' | '));
+
+    const latestRes = renderMatchCard(latestItem.name, "", latestItem.form, latestItem.qty || 1, []);
+    const metaStr = latestItem.watchHit ? `Dr: ${regVal} | ${dateVal}${slipSavedNote}` : `Normal Rx | ${dateVal || 'Today'}`;
+    logAudit(`${activeStaffName} [RX_VERIFIED]`, metaStr, `${latestItem.name} (x${latestItem.qty || 1})`, latestRes.statusSummary);
   }
 
   function checkExpiryStatus(expStr) {
@@ -1303,7 +1321,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     logAudit(`${activeStaffName} [SUPPLIER_WA_PO]`, `To: ${supName} (${cleanPhone})`, `${it.name} (Qty: ${reqQtyRaw})`, `🟢 PO ${poNumber} logged & WhatsApp opened`);
     runUnderstockAudit();
 
-       const waMsg = `📦 *ZiGo ShelfSense Replenishment Order*\n` +
+    const waMsg = `📦 *ZiGo ShelfSense Replenishment Order*\n` +
                   `PO#: *${poNumber}*\n` +
                   `From: *${storeName}* (ZiGo Verified Store)\n` +
                   `To: *${supName}*\n\n` +
@@ -1312,7 +1330,6 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const waBase = 'https://' + 'wa.me/91';
     window.open(waBase + cleanPhone + '?text=' + encodeURIComponent(waMsg), '_blank');
   }
-
 
   function renderSupplierOrdersDesk() {
     const box = document.getElementById('supplierOrdersContainer');
@@ -1350,7 +1367,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     alert(`Supplier Bill generated for ${ord.poNumber}! Both ledgers & Chemist stock (+${addNum}) updated.`);
   }
 
-  // ---------- 3B. COUNTER BILLING (ITEM DISC% + OVERALL BILL DISC% + OFFLINE QR) ----------
+  // ---------- 3B. COUNTER BILLING (ITEM DISC% + OVERALL BILL DISC% + UPI QR) ----------
   function addItemToCounterBill(name, rate, qty = 1, invId = null, discPct = 0) {
     const existing = currentBillItems.find(b => b.name.toLowerCase() === name.toLowerCase());
     if (existing) { existing.qty += Number(qty); }
@@ -1421,13 +1438,8 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     document.getElementById('upiQrStoreLabel').innerText = `${storeName} (Bill #${billNo})`;
     document.getElementById('upiQrAmountLabel').innerText = amt;
     const wrap = document.getElementById('upiQrCanvasWrap');
-    wrap.innerHTML = '';
-    if (typeof QRCode !== 'undefined') {
-      new QRCode(wrap, { text: upiDeepLink, width: 185, height: 185, colorDark: "#0f172a", colorLight: "#ffffff" });
-    } else {
-   const qrBase = 'https://' + 'qrserver.com';
-   wrap.innerHTML = `<img src="${qrBase}${encodeURIComponent(upiDeepLink)}" alt="Store UPI QR" style="width:185px; height:185px;" />`;
- }
+    const qrBase = 'https://' + 'qrserver.com';
+    wrap.innerHTML = `<img src="${qrBase}${encodeURIComponent(upiDeepLink)}" alt="Store UPI QR" style="width:185px; height:185px;" />`;
     document.getElementById('upiQrIdCaption').innerText = `Direct UPI: ${storeUpi} • Exact Net Amount Locked`;
     document.getElementById('upiQrBox').style.display = 'block';
   }
