@@ -633,6 +633,32 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     hideAllDropdowns();
     document.getElementById('billManualQty').focus();
   }
+  function showRxMedSuggestions(val) {
+    if (inventory.length === 0) loadSampleCSV();
+    const dd = document.getElementById('rxMedDropdown');
+    const q = (val || '').trim().toLowerCase();
+    if (!q) { dd.style.display = 'none'; return; }
+
+    const matches = inventory.filter(it =>
+      it.name.toLowerCase().startsWith(q) ||
+      it.name.toLowerCase().includes(q) ||
+      it.salt.includes(q)
+    ).slice(0, 12);
+
+    if (matches.length === 0) { dd.style.display = 'none'; return; }
+    dd.innerHTML = matches.map(it => `
+      <div class="ac-item" onclick="pickRxMedSuggestion('${it.name.replace(/'/g, "\\'")}')">
+        <span><b>${it.name}</b> <small style="color:#94a3b8;">(${it.saltDisplay})</small></span>
+        <span style="color:${it.qty > 0 ? '#34d399' : '#f87171'}; font-weight:bold;">Qty: ${it.qty} • ${it.rack}</span>
+      </div>
+    `).join('');
+    dd.style.display = 'block';
+  }
+   function pickRxMedSuggestion(name) {
+    document.getElementById('newRxMedName').value = name;
+    hideAllDropdowns();
+    addMedicineToRxList();
+  }
 
   // ---------- CSV & WATCHLIST ----------
   function updateSupplierOrderBadge() {
