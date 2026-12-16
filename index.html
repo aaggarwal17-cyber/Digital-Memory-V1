@@ -228,7 +228,7 @@
 
           <div class="row" style="background:#0f172a; padding:6px; border-radius:6px;">
             <div class="ac-wrap">
-              <input type="text" id="newRxMedName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) or medicine name..." oninput="showRxMedSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); addMedicineToRxList();}" />
+              <input type="text" id="newRxMedName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) for A-Z list..." oninput="showRxMedSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); addMedicineToRxList();}" />
               <div id="rxMedDropdown" class="ac-dropdown"></div>
             </div>
             <button class="btn-primary" onclick="hideAllDropdowns(); addMedicineToRxList()">+ Add Item</button>
@@ -239,7 +239,7 @@
         </div>
       </div>
 
-      <!-- SECTION 3: INSTANT RACK LOCATOR & 1-LETTER DROPDOWN INSPECTOR -->
+      <!-- SECTION 3: INSTANT RACK LOCATOR & A-TO-Z PREFIX INSPECTOR -->
       <div class="card">
         <h2>
           <span>3. Instant Rack Locator &amp; Inspector</span>
@@ -250,7 +250,7 @@
         </h2>
         <div class="row">
           <div class="ac-wrap">
-            <input type="text" id="directSearchInput" autocomplete="off" placeholder="Type 1st letter (a, b, c...) or medicine name..." oninput="showSearchSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); runDirectSearch();}" />
+            <input type="text" id="directSearchInput" autocomplete="off" placeholder="Type 1st letter (a, b, c...) for A-Z list..." oninput="showSearchSuggestions(this.value)" onkeyup="if(event.key==='Enter'){hideAllDropdowns(); runDirectSearch();}" />
             <div id="directSearchDropdown" class="ac-dropdown"></div>
           </div>
           <input type="number" id="directQtyInput" value="1" min="1" max="500" title="Count / Strips" style="width:68px; color:#38bdf8; font-weight:bold; text-align:center;" />
@@ -285,7 +285,7 @@
 
       <div class="row">
         <div class="ac-wrap" style="flex:2;">
-          <input type="text" id="billManualName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) to pick medicine or type custom..." oninput="showBillSuggestions(this.value)" />
+          <input type="text" id="billManualName" autocomplete="off" placeholder="Type 1st letter (a, b, c...) for A-Z list or type custom..." oninput="showBillSuggestions(this.value)" />
           <div id="billManualDropdown" class="ac-dropdown"></div>
         </div>
         <input type="number" id="billManualQty" value="1" min="1" title="Qty" style="width:65px; text-align:center;" />
@@ -556,7 +556,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     `).join('');
   }
 
-  // ---------- 1-LETTER AUTO-DROPDOWNS (SEARCH, BILLING & RX ADD) ----------
+  // ---------- STRICT A-TO-Z PREFIX DROPDOWNS (SEARCH, BILLING & RX ADD) ----------
   function hideAllDropdowns() {
     const d1 = document.getElementById('directSearchDropdown');
     const d2 = document.getElementById('billManualDropdown');
@@ -570,18 +570,24 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (!e.target.closest('.ac-wrap')) hideAllDropdowns();
   });
 
+  function filterByPrefixAZ(q, includeSalt = false) {
+    return inventory
+      .filter(it => {
+        const nameStarts = it.name.toLowerCase().startsWith(q);
+        const saltStarts = includeSalt && it.salt && it.salt.split('+').some(s => s.trim().startsWith(q));
+        return nameStarts || saltStarts;
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, 15);
+  }
+
   function showSearchSuggestions(val) {
     if (inventory.length === 0) loadSampleCSV();
     const dd = document.getElementById('directSearchDropdown');
     const q = (val || '').trim().toLowerCase();
     if (!q) { dd.style.display = 'none'; return; }
 
-    const matches = inventory.filter(it =>
-      it.name.toLowerCase().startsWith(q) ||
-      it.name.toLowerCase().includes(q) ||
-      it.salt.includes(q)
-    ).slice(0, 12);
-
+    const matches = filterByPrefixAZ(q, true);
     if (matches.length === 0) { dd.style.display = 'none'; return; }
     dd.innerHTML = matches.map(it => `
       <div class="ac-item" onclick="pickSearchSuggestion('${it.name.replace(/'/g, "\\'")}')">
@@ -604,11 +610,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const q = (val || '').trim().toLowerCase();
     if (!q) { dd.style.display = 'none'; return; }
 
-    const matches = inventory.filter(it =>
-      it.name.toLowerCase().startsWith(q) ||
-      it.name.toLowerCase().includes(q)
-    ).slice(0, 12);
-
+    const matches = filterByPrefixAZ(q, false);
     if (matches.length === 0) { dd.style.display = 'none'; return; }
     dd.innerHTML = matches.map(it => `
       <div class="ac-item" onclick="pickBillSuggestion('${it.name.replace(/'/g, "\\'")}', ${it.mrp})">
@@ -632,12 +634,7 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     const q = (val || '').trim().toLowerCase();
     if (!q) { dd.style.display = 'none'; return; }
 
-    const matches = inventory.filter(it =>
-      it.name.toLowerCase().startsWith(q) ||
-      it.name.toLowerCase().includes(q) ||
-      it.salt.includes(q)
-    ).slice(0, 12);
-
+    const matches = filterByPrefixAZ(q, true);
     if (matches.length === 0) { dd.style.display = 'none'; return; }
     dd.innerHTML = matches.map(it => `
       <div class="ac-item" onclick="pickRxMedSuggestion('${it.name.replace(/'/g, "\\'")}')">
@@ -1225,6 +1222,32 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     pendingHandoverBatch = [];
   }
 
+  function handoverAlternateMedicine(origId, altId, deductQty) {
+    const orig = inventory.find(x => x.id === origId);
+    const alt = inventory.find(x => x.id === altId);
+    if (!alt || alt.qty <= 0) return;
+
+    const actual = Math.min(alt.qty, deductQty);
+    const oldQty = alt.qty;
+    alt.qty = Math.max(0, alt.qty - actual);
+    localStorage.setItem('zigo_saved_inventory_json', JSON.stringify(inventory));
+
+    const qtySpan = document.getElementById(`altQtySpan_${origId}_${altId}`);
+    if (qtySpan) qtySpan.innerText = alt.qty;
+
+    const rowEl = document.getElementById(`altRow_${origId}_${altId}`);
+    if (rowEl) {
+      rowEl.insertAdjacentHTML('beforeend', `<span style="color:#4ade80; font-size:11px; font-weight:bold;">✓ Handed Over (${oldQty} ➔ ${alt.qty})</span>`);
+    }
+
+    logAudit(
+      `${activeStaffName} [ALT_HANDOVER]`,
+      `Substituted for: ${orig ? orig.name : 'Out-of-Stock Item'}`,
+      `${alt.name} (-${actual})`,
+      `🟢 Alternate handed over by Chemist decision — Stock: ${oldQty} ➔ ${alt.qty}`
+    );
+  }
+
   // ---------- UNDERSTOCK + SUPPLIER DIRECTORY + AUTO WHATSAPP ORDER ----------
   function showSupplierSuggestions(itemId, val) {
     const dd = document.getElementById(`supDd_${itemId}`);
@@ -1232,9 +1255,9 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
     if (!q || supplierDirectory.length === 0) { dd.style.display = 'none'; return; }
 
     const hits = supplierDirectory.filter(s =>
-      s.name.toLowerCase().includes(q) ||
-      s.nick.toLowerCase().includes(q) ||
-      s.phone.includes(q)
+      s.name.toLowerCase().startsWith(q) ||
+      s.nick.toLowerCase().startsWith(q) ||
+      s.phone.startsWith(q)
     );
     if (hits.length === 0) { dd.style.display = 'none'; return; }
     dd.innerHTML = hits.map(s => `
@@ -1540,7 +1563,18 @@ Corex DX,Chlorpheniramine Maleate + Codeine,Check Narcotic Rule`;
             <div style="margin-top:8px; padding:8px; background:#78350f; border-radius:6px;">
               <div style="font-size:12px; font-weight:bold; color:#fde68a;">ℹ️ ONLY FYI — Same Composition (${item.saltDisplay} | ${item.form}) Available in Shop:</div>
               <div style="font-size:11px; color:#fcd34d; margin-bottom:6px;">(ZiGo does not decide. Inform customer &amp; let customer/chemist decide.)</div>
-              ${alts.length > 0 ? alts.map(a => `<div style="margin-top:4px; font-size:13px;">• 🟢 <b>${a.name}</b> (Qty: ${a.qty} | ₹${a.mrp}) ➔ <b style="color:#34d399;">${a.rack} | ${a.shelf} | ${a.box}</b></div>`).join('') : '<div>No same-salt alternative in stock.</div>'}
+              ${alts.length > 0 ? alts.map(a => {
+                const altDeduct = Math.min(a.qty, reqQty);
+                return `
+                  <div id="altRow_${item.id}_${a.id}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-top:6px; padding-top:6px; border-top:1px dashed #92400e; font-size:13px;">
+                    <div>• 🟢 <b>${a.name}</b> (Qty: <b id="altQtySpan_${item.id}_${a.id}">${a.qty}</b> | ₹${a.mrp}) ➔ <b style="color:#34d399;">${a.rack} | ${a.shelf} | ${a.box}</b></div>
+                    <div class="row" style="margin:0;">
+                      <button class="btn-success" style="padding:4px 9px; font-size:11px;" onclick="handoverAlternateMedicine(${item.id}, ${a.id}, ${altDeduct})">✅ Handover (-${altDeduct})</button>
+                      <button class="btn-primary" style="padding:4px 9px; font-size:11px;" onclick="addItemToCounterBill('${a.name.replace(/'/g, "\\'")}', ${a.mrp}, ${altDeduct}, ${a.id}, 0)">🧾 + Add to Bill</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div>No same-salt alternative in stock.</div>'}
             </div>
           </div>
         `;
